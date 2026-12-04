@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잔소리 충전소</title>
+<meta name="description" content="엄마, 아빠, 할머니, 친구, 직장상사까지. 듣고 싶은 잔소리를 목소리로 듣고 해결 방법까지 챙기는 앱">
+<meta name="theme-color" content="#ffc94a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="잔소리 충전소">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and warm, a little funny, like family talk at the kitchen table
+   IDEA the fridge door of a family home: faces of the family, one big speech bubble, tool cards stuck below
+   PICTURE the chosen person's drawn face with a large speech bubble; the mouth moves while the voice reads
+   COLOUR sun-yellow band, white ground, tangerine for actions, blue for solutions, pink for comfort
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT laptop: bubble and solution left, situation list right; phone: people, bubble, solution, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1310);--ink:light-dark(#2a1a10,#f7ece3);--mut:light-dark(#6f5646,#c4ae9e);--line:light-dark(#efdcc9,#43332a);--sun:light-dark(#ffc94a,#3b2b12);--card:light-dark(#fff8f0,#241a15);--bub:light-dark(#ffffff,#2f231d);--soft:light-dark(#ffeede,#3a2a20);--pri:light-dark(#d9480f,#ff8a4c);--pri-ink:light-dark(#ffffff,#1a1310);--blue:light-dark(#2b50d6,#9db1ff);--warm:light-dark(#d6336c,#ff8fb4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--sun);display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;padding-bottom:14px}
+h1{font:clamp(34px,5vw,48px)/1.05 Jua,sans-serif;letter-spacing:-.02em;margin:0}
+.top p{margin:6px 0 0;max-width:36em}
+.topr{display:flex;gap:8px;flex-wrap:wrap}
+.who{background:var(--sun);display:grid;gap:12px;padding-top:4px;padding-bottom:22px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cat{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:16px;cursor:pointer}
+.cat small{font-weight:400;opacity:.75;margin-left:2px}
+.cat[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+.pws{display:flex;gap:8px;overflow-x:auto;align-items:center}
+.sep{flex:none;width:2px;height:36px;border-radius:2px;background:color-mix(in srgb,var(--ink) 25%,transparent);margin:0 4px}
+.pw{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;border:2px solid transparent;background:color-mix(in srgb,var(--bg) 50%,transparent);cursor:pointer;flex:none;min-height:58px;text-align:left}
+.pw:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.pw[aria-pressed=true]{background:var(--bg);border-color:var(--ink)}
+.pw b{display:block;line-height:1.2;font-size:16px}
+.pw small{display:block;color:var(--mut);font-size:13px;line-height:1.2}
+.av{width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden}
+.av svg{width:100%;height:100%;display:block}
+.av.sm{width:46px;height:46px}
+.main{display:grid;gap:20px;align-items:start;max-width:1320px;margin:0 auto}
+.left{display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,28px)}
+.spk{display:flex;align-items:center;gap:14px}
+.spk b{font:26px/1.1 Jua,sans-serif;display:block}
+.spk .d{display:block;color:var(--mut);font-size:14px}
+.wave{margin-left:auto;display:flex;gap:4px;align-items:center;height:30px}
+.wave i{width:5px;height:8px;border-radius:3px;background:var(--pri);opacity:.3}
+.sit{margin:20px 0 24px;color:var(--mut);font-size:14px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bubble{position:relative;margin:0;background:var(--bub);border:3px solid var(--ink);border-radius:26px;padding:22px 26px;font:clamp(24px,3.1vw,34px)/1.42 Jua,sans-serif;min-height:160px;display:flex;align-items:center;text-wrap:pretty}
+.bubble::before,.bubble::after{content:"";position:absolute;border-style:solid;border-color:transparent transparent var(--ink)}
+.bubble::before{top:-20px;left:40px;border-width:0 16px 20px}
+.bubble::after{top:-14px;left:43px;border-width:0 13px 16px;border-bottom-color:var(--bub)}
+.comfort .bubble{border-color:var(--warm)}
+.comfort .bubble::before{border-bottom-color:var(--warm)}
+.comfort .sit span:first-child{color:var(--warm)}
+.ctrl,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl{margin-top:18px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.warmb{border-color:var(--warm);color:var(--warm)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.link{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;min-height:36px}
+.set{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);font-size:14px;align-items:center}
+.set label{display:flex;gap:8px;align-items:center}
+input[type=text],input[type=time],input[type=number],select,textarea{font:16px "Noto Sans KR",sans-serif;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+textarea{padding:10px;resize:vertical}
+input[type=range],input[type=checkbox]{accent-color:var(--pri)}
+input[type=checkbox]{width:22px;height:22px;flex:none}
+.note{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.sol h2{font:28px/1.1 Jua,sans-serif;margin:0}
+.kn{margin:4px 0 12px;color:var(--blue);font-weight:700}
+.sol ol{padding-left:1.3em;margin:0 0 16px}
+.sol li{margin:5px 0}
+.tool{border-top:1px dashed var(--line);padding-top:18px;display:grid;gap:12px}
+.small{font-size:14px;color:var(--mut);margin:0}
+.big{font:clamp(56px,9vw,84px)/1 Jua,sans-serif;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.stg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stg3 span{padding:10px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.3}
+.stg3 span:nth-child(1){background:#ffe8a3;color:#3a2a0a}
+.stg3 span:nth-child(2){background:#ffb26b;color:#3a1a05}
+.stg3 span:nth-child(3){background:#d6261f;color:#fff}
+.orbbox{display:grid;place-items:center;height:230px}
+.orb{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0c2,#ffb86b 58%,#ff8059);display:grid;place-items:center;transform:scale(.55);transition:transform 4s ease-in-out;font:22px Jua,sans-serif;color:#3a1d0c}
+.comfort .orb,.warmorb .orb{background:radial-gradient(circle at 35% 30%,#ffe4ee,#ff9fc0 58%,#e8618c)}
+.cups{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:440px}
+.cup{min-height:52px;border:2px solid var(--blue);border-radius:4px 4px 14px 14px;background:linear-gradient(to top,var(--blue) var(--f,0%),transparent var(--f,0%));cursor:pointer}
+.cup[aria-pressed=true]{--f:78%}
+.chk{display:grid;gap:2px}
+.chk label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.ok{margin:0;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:700}
+.msg{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.list h2{font:26px/1.1 Jua,sans-serif;margin:0 0 4px}
+.list>p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.items li{display:flex;gap:6px;align-items:stretch}
+.it{flex:1;text-align:left;border:1.5px solid transparent;background:var(--bg);border-radius:14px;padding:10px 14px;cursor:pointer;display:grid;gap:1px}
+.it:hover{border-color:var(--line)}
+.it[aria-current=true]{border-color:var(--ink);background:var(--soft)}
+.it b{font-size:16px}
+.it span{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it em{font-style:normal;font-size:13px;color:var(--blue);font-weight:700}
+.add{display:grid;gap:8px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.add b{font-size:16px}
+.ring{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#ffd65c;color:#2a1a10;transition:background .6s}
+.ring[hidden]{display:none}
+.ring[data-s="2"]{background:#ff8a3d}
+.ring[data-s="3"]{background:#c92a2a;color:#fff}
+.ringbox{max-width:560px;width:100%;text-align:center;display:grid;gap:14px;justify-items:center}
+.ringbox .rs{font-weight:700;margin:0}
+.ringbox .rt{font:clamp(28px,6vw,46px)/1.3 Jua,sans-serif;margin:0;text-wrap:balance}
+.ringbox label{font:24px Jua,sans-serif}
+.ringbox input{font-size:24px;width:7em;text-align:center;min-height:52px;color:#2a1a10;background:#fff;border-color:#2a1a10}
+.ringbox .btn{border-color:#2a1a10;background:#2a1a10;color:#fff;min-height:52px}
+.mine{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--soft);display:grid;gap:10px}
+.mine .row{gap:10px}
+.mine b{font-size:15px}
+.mv{color:var(--warm)!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+label.btn{display:inline-flex;align-items:center}
+.vh:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.warnn{color:var(--warm);font-weight:700}
+.warnn:empty{display:none}
+.diag{margin-top:12px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg)}
+.dl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.dl b{display:inline-block;min-width:9em}
+.good{color:var(--blue);font-weight:700}
+.bad{color:var(--warm);font-weight:700}
+.diag ol{margin:4px 0 0;padding-left:1.3em}
+.sth{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.studio h2{font:26px/1.1 Jua,sans-serif;margin:0}
+.studio h3{font-size:16px;margin:18px 0 8px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 14px}
+.meter i{display:block;height:100%;background:var(--pri)}
+.sl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sl li{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.sl li span{display:block;color:var(--mut);font-size:14px}
+.howto{padding:12px 16px;border-radius:14px;background:var(--soft);margin-bottom:8px}
+.howto ol{margin:6px 0;padding-left:1.3em}
+.vpanel{margin-top:14px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);display:grid;gap:10px}
+.vrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.vrow select{flex:1;min-width:0;max-width:100%}
+.vrow input[type=range]{flex:1;min-width:140px}
+.vrow span{min-width:3.2em;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;gap:6px}
+#vlist{margin-top:8px}
+#vlist li{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#vlist li[aria-current=true]{border-color:var(--ink)}
+.itip{background:var(--sun);margin:0;padding-top:0;padding-bottom:12px;font-size:15px}
+.daily{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--soft);display:grid;gap:10px}
+.daily b{font-size:15px}
+#dList li{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+footer{color:var(--mut);font-size:13px;padding-top:0}
+.narrow{display:none}
+@media(min-width:900px){.pws{flex-wrap:wrap}.main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.list{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+@media(max-width:899px){.narrow{display:inline-block}}
+@media(max-width:600px){.av{width:72px;height:72px}.bubble{padding:18px 18px;min-height:130px}.pw{padding-right:12px}.stg3 span{font-size:13px;padding:8px}}
+@media(prefers-reduced-motion:no-preference){.talking .wave i{opacity:1;animation:w .9s ease-in-out infinite}.talking .wave i:nth-child(2){animation-delay:.15s}.talking .wave i:nth-child(3){animation-delay:.3s}.talking .wave i:nth-child(4){animation-delay:.45s}.talking .mouth{animation:m .26s ease-in-out infinite alternate}}
+@media(prefers-reduced-motion:reduce){.orb{transition:none!important}.talking .wave i{opacity:1}}
+.mouth{transform-box:fill-box;transform-origin:center}
+@keyframes m{to{transform:scaleY(2.4)}}
+@keyframes w{50%{height:28px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>잔소리 충전소</h1>
+    <p>듣고 싶은 사람과 상황을 고르면 잔소리를 소리 내어 읽어 주고, 해결 방법까지 같이 알려 줘요.</p>
+  </div>
+  <div class="topr">
+    <button class="btn pri" id="installBtn" hidden>앱으로 설치</button>
+    <button class="btn" id="aPill" hidden></button>
+    <button class="btn warmb" id="comfortBtn">마음이 힘들어요</button>
+  </div>
+</header>
+<p class="band itip" id="itip" hidden>아이폰과 아이패드는 Safari 아래쪽의 <b>공유 버튼</b>을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치돼요.</p>
+<nav class="band who" id="who" aria-label="누구의 잔소리"></nav>
+
+<main class="band main">
+  <section class="left">
+    <article class="card speech" id="speech" aria-live="polite">
+      <div class="spk">
+        <div class="av" id="av"></div>
+        <div><b id="spName"></b><span class="d" id="spDesc"></span></div>
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <p class="sit"><span id="sit"></span><button class="link narrow" id="toList">다른 상황 고르기</button></p>
+      <blockquote class="bubble" id="bubble"></blockquote>
+      <div class="ctrl">
+        <button class="btn pri" id="play">▶ 듣기</button>
+        <button class="btn" id="next">다음 잔소리</button>
+        <button class="btn" id="rand">아무거나</button>
+        <button class="btn" id="stop">멈춤</button>
+      </div>
+      <div class="mine" id="myv">
+        <div class="row"><b id="myvS">내 목소리가 아직 없어요</b></div>
+        <div class="row">
+          <input type="file" id="myvF" class="vh" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" capture>
+          <label class="btn sm pri" for="myvF" id="myvL">내 목소리 올리기</label>
+          <button class="btn sm" id="recBtn" hidden>● 바로 녹음</button>
+          <button class="btn sm" id="studioBtn">녹음 스튜디오</button>
+          <button class="btn sm" id="myvDel" hidden>내 목소리 삭제</button>
+          <label class="row"><input type="checkbox" id="useTTS"> 기계 목소리로 듣기</label>
+        </div>
+        <p class="small">휴대폰 음성 메모 앱으로 이 잔소리를 녹음해서 올려 주세요. 엄마나 할머니께 직접 녹음해 달라고 하면 진짜 가족 목소리로 들을 수 있어요. 녹음 파일은 이 기기의 브라우저에만 저장돼요.</p>
+      </div>
+      <div class="daily" id="daily" hidden>
+        <b>매일 잔소리 알림</b>
+        <div class="row"><label for="dTime">시각</label><input type="time" id="dTime" value="22:30"><button class="btn sm pri" id="dAdd">매일 이 잔소리 알림 받기</button></div>
+        <p class="note warnn" id="dMsg"></p>
+        <ul class="sl" id="dList"></ul>
+        <p class="small">지금 보고 있는 잔소리를 매일 정한 시각에 알림으로 보내 줘요. 알림을 누르면 앱이 열리면서 읽어 줘요.</p>
+      </div>
+      <div class="set">
+        <label id="nameWrap">불러 줄 이름 <input type="text" id="name" maxlength="8" size="7"></label>
+        <label id="honWrap">호칭 <select id="hon"><option value="">호칭 없이</option><option>엄마</option><option>아빠</option></select></label>
+        <button class="btn sm" id="vpBtn" aria-expanded="false" aria-controls="vp">목소리 설정</button>
+      </div>
+      <div class="vpanel" id="vp" hidden>
+        <div class="sth"><b id="vpT"></b><button class="btn sm" id="vpClose">닫기</button></div>
+        <label class="vrow" for="pvVoice">목소리 <select id="pvVoice"></select></label>
+        <label class="vrow" for="pvPitch">높낮이 <input type="range" id="pvPitch" min="0.5" max="2" step="0.05"> <span id="pvPitchV"></span></label>
+        <label class="vrow" for="pvRate">빠르기 <input type="range" id="pvRate" min="0.6" max="1.6" step="0.05"> <span id="pvRateV"></span></label>
+        <p class="small" id="pvNote"></p>
+        <div class="row"><button class="btn sm pri" id="pvTry">▶ 미리 듣기</button><button class="btn sm" id="pvReset">기본값으로</button></div>
+        <details><summary>쓸 수 있는 목소리 모두 들어 보기 <span id="vcount"></span></summary><ul class="sl" id="vlist"></ul></details>
+        <p class="small">목소리 설정은 인물마다 따로 저장돼요. PC에서는 Edge 브라우저에 사람 같은 목소리(SunHi, InJoon, Hyunsu)가 있어요. 아이폰은 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성에서 한국어 고품질 음성을 내려받으면 더 좋아져요. 안드로이드는 설정의 텍스트 음성 변환에서 엔진과 목소리를 바꿀 수 있어요.</p>
+      </div>
+      <p class="note" id="vnote"></p>
+      <p class="note warnn" id="snote" aria-live="polite"></p>
+      <div class="row" style="margin-top:12px"><button class="btn sm" id="soundTest">소리가 안 들려요 · 소리 테스트</button></div>
+      <div class="diag" id="diag" hidden></div>
+    </article>
+    <article class="card studio" id="studio" hidden></article>
+    <input type="file" id="stF" class="vh" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" capture tabindex="-1" aria-hidden="true">
+    <article class="card sol" id="sol"></article>
+  </section>
+  <aside class="card list" id="list"></aside>
+</main>
+<footer class="band">음성은 기기에 설치된 한국어 음성으로 읽어요. 직접 추가한 잔소리, 녹음, 설정은 서버로 보내지 않고 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.</footer>
+
+<div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="rText">
+  <form class="ringbox" id="qF">
+    <p class="rs" id="rStage">1단계 · 부드러운 차임</p>
+    <p class="rt" id="rText"></p>
+    <label for="qIn" id="qQ"></label>
+    <div class="row"><input type="number" id="qIn" inputmode="numeric" autocomplete="off"><button class="btn" id="qOk">알람 끄기</button></div>
+    <p class="rs" id="qMsg">계산 문제를 풀어야 꺼져요. 머리부터 깨우자!</p>
+  </form>
+</div>
+
+<script src="native-tts.js"></script>
+<script>
+{
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const LN=NATIVE&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('LocalNotifications'):null;
+const K={
+ wake:{n:'단계별 기상 알람',tool:'alarm',tip:['1단계 부드러운 차임, 2단계 빠른 삐삐 소리와 잔소리, 3단계 사이렌으로 점점 세져요.','끄려면 계산 문제를 풀어야 해서 머리가 먼저 깨요.','일어나자마자 커튼을 열고 물 한 잔. 햇빛이 몸속 시계를 맞춰 줘요.']},
+ sleep:{n:'잠드는 4-7-8 호흡',tool:'breathe',done:'잘했어. 이제 눈 감고 푹 자.',tip:['자기 30분 전에는 폰을 침대에서 먼 곳에 두세요.','4초 들이마시고, 7초 멈추고, 8초 내쉬기를 네 번 해요.','방은 어둡고 조금 서늘하게. 매일 같은 시간에 눕는 게 제일 중요해요.']},
+ mood:{n:'따뜻한 위로와 호흡',tool:'breathe',warm:true,tip:['지금 기분은 틀린 게 아니에요. 그냥 그런 날도 있어요.','숨부터 고르고, 물 한 잔 마시고, 5분만 바깥 공기를 쐬어 보세요.','혼자 견디기 힘들면 믿는 사람에게 연락하세요. 많이 힘들 땐 109(자살예방 상담전화)에 언제든 전화할 수 있어요.']},
+ focus:{n:'집중 타이머',tool:'timer',min:[10,25,50],go:'타이머 시작! 이 시간만큼은 딴짓 금지야.',done:'끝까지 해냈네. 잘했어. 5분만 쉬고 다시 하자.',tip:['제일 하기 싫은 일 하나만 고르세요. 그것부터.','폰은 다른 방에 두고 타이머를 켜요.','끝나면 5분 쉬어요. 쉬는 것도 계획이에요.']},
+ phone:{n:'폰 내려놓기 타이머',tool:'timer',min:[15,30,60],go:'폰 내려놨지? 타이머 끝날 때까지 손대지 마.',done:'해냈다! 폰 없이도 잘 살았네.',tip:['폰은 손 닿지 않는 곳에, 가능하면 다른 방에 두세요.','화면을 흑백 모드로 바꾸면 덜 끌려요.','알림은 꼭 필요한 앱만 남기세요.']},
+ eat:{n:'물·식사 체크',tool:'water',tip:['하루 물 여덟 잔이 목표예요. 한 잔 마실 때마다 컵을 눌러요.','배고프다 싶으면 물 먼저, 그래도 고프면 그때 먹어요.','끼니는 거르지 말고, 바쁠 땐 바나나나 우유라도.']},
+ move:{n:'몸 깨우기 타이머',tool:'timer',min:[5,10,30],go:'자, 일어나. 딱 이 시간만 움직이자.',done:'봐, 하니까 되지? 몸이 고마워할 거야.',tip:['운동복부터 입으면 반은 한 거예요.','목표는 크게 말고 10분. 시작이 전부예요.','한 시간에 한 번은 일어나서 스트레칭.']},
+ money:{n:'사기 전에 체크',tool:'check',q:['일주일 뒤에도 갖고 싶을까?','비슷한 걸 이미 갖고 있지 않나?','이 돈이면 몇 시간 일한 값인지 따져 봤다','장바구니에 담고 하루가 지났다'],ok:'네 가지 다 통과했으면 사도 돼. 잘 참았다!',tip:['사고 싶으면 장바구니에 넣고 24시간 기다려요.','월급날 저축부터 자동이체로 떼어 놓아요.','카드 결제 알림을 켜 두면 새는 돈이 보여요.']},
+ clean:{n:'5분 정리 시합',tool:'timer',min:[2,5,15],go:'시작! 타이머 끝나기 전에 바닥 보이게 해.',done:'와, 깨끗해졌다. 이것 봐, 금방이잖아.',tip:['한 번에 다 말고 한 구역만.','눈에 보이는 바닥과 책상 위부터.','물건마다 자리를 정해 두면 다시 안 어질러져요.']},
+ calm:{n:'화날 때 멈춤 체크',tool:'check',q:['숨을 크게 세 번 쉬었다','지금 할 말을 한 시간 뒤에도 할까 생각해 봤다','상대가 이 말을 들으면 어떤 기분일지 생각했다','"너는" 대신 "나는 ~해서 속상해"로 바꿨다'],ok:'좋아, 이제 차분하게 말해도 돼.',tip:['화가 났을 땐 바로 말하거나 보내지 않기.','자리를 잠깐 떠서 물 한 잔.','하고 싶은 말은 "나는 ~해서 속상해"로 바꿔서.']},
+ health:{n:'건강 챙김 체크',tool:'check',q:['오늘 약 챙겨 먹었다','올해 건강검진 예약했다','오늘 30분 이상 걸었다','술·담배를 어제보다 줄였다'],ok:'잘했어. 오늘 몸 잘 챙겼네.',tip:['약은 매일 같은 시간에, 알람과 함께.','건강검진은 생일 달에 받기로 정해 두면 안 잊어요.','아픈 건 참지 말고 바로 병원에.']},
+ talk:{n:'1분 안부 연락',tool:'copy',msgs:['밥은 먹었어? 오늘 하루 어땠어?','갑자기 생각나서 연락했어. 주말에 통화하자!','늦을 것 같아. 아홉 시까지는 들어갈게.','요즘 날씨 추운데 따뜻하게 입고 다녀.'],tip:['안부는 길 필요 없어요. 한 줄이면 충분해요.','매주 같은 요일을 전화하는 날로 정해요.','늦을 땐 미리 한 줄. 걱정이 잔소리로 바뀌기 전에.']},
+ play:{n:'놀이로 바꾸기 타이머',tool:'timer',min:[1,2,5],go:'준비, 시작! 누가 먼저 끝내나 시합이다!',done:'우와, 다 했네! 최고야, 하이파이브!',tip:['"해!" 대신 "누가 먼저 하나 시합!"으로 바꿔 말해요.','양치는 2분, 정리는 5분처럼 타이머가 대신 시간을 알려 줘요.','해냈을 땐 바로 구체적으로 칭찬해요. "장난감 다 넣었네!"']},
+ safe:{n:'안전 약속',tool:'none',tip:['위험한 건 이유와 함께 짧고 단호하게 말해요.','약속은 매번 같은 말로 반복해야 몸에 익어요.','운전할 땐 폰을 무음으로, 손 닿지 않는 곳에.']},
+ ready:{n:'내일 준비 체크',tool:'check',q:['알림장 확인했다','숙제 가방에 넣었다','준비물 챙겼다','내일 입을 옷 꺼내 뒀다'],ok:'완벽해! 내일 아침엔 여유롭겠다.',tip:['가방은 자기 전에 싸 두기.','현관 앞에 내일 가져갈 것을 모아 두기.','체크리스트를 냉장고에 붙여 두면 스스로 챙겨요.']},
+ scam:{n:'사기 문자 체크',tool:'check',q:['문자 속 링크를 누르지 않았다','보낸 번호를 다시 확인했다','가족에게 직접 전화해서 확인했다','돈 보내기 전에 하루 기다렸다'],ok:'좋아요. 그렇게만 하면 사기는 못 당해요.',tip:['은행, 택배, 가족을 사칭한 문자 링크는 누르지 않기.','돈 이야기가 나오면 무조건 직접 전화로 확인.','이상하면 112나 1332(금융감독원)에 신고.']},
+ diet:{n:'다이어트 버티기 체크',tool:'check',q:['물 한 잔 마시고 10분 기다려 봤다','오늘 먹은 것 중 잘한 것 하나를 떠올렸다','체중 말고 이번 주 목표 하나만 정했다','한 번 먹었다고 오늘 전체를 포기하지 않기로 했다'],ok:'좋아, 이 정도면 오늘도 다이어트 성공이야.',tip:['배고픔인지 심심함인지 물 한 잔으로 먼저 확인해요.','체중계는 일주일에 한 번, 같은 요일 아침에만.','한 끼 망쳐도 다음 끼니부터 다시. 포기만 안 하면 돼요.']},
+ start:{n:'딱 5분만 시작하기',tool:'timer',min:[2,5,10],go:'딱 5분만 하자. 5분 뒤에 그만둬도 돼.',done:'5분 했지? 하다 보니 할 만하잖아. 조금만 더 가 보자.',tip:['하기 싫을 땐 목표를 5분으로 줄여요. 시작이 제일 어려워요.','첫 동작을 아주 작게 정해요. 운동화 신기, 파일 열기처럼.','5분 뒤에 계속할지는 그때 정해요. 대부분 계속하게 돼요.']},
+ deflect:{n:'명절 잔소리 받아치기',tool:'copy',msgs:['제가 알아서 잘하고 있어요. 이모 건강은 어떠세요?','좋은 소식 생기면 제일 먼저 알려 드릴게요!','요즘 열심히 준비 중이에요. 응원해 주세요.','그 얘기는 다음에 하고요, 이 전 진짜 맛있네요.'],tip:['웃으면서 짧게 답하고, 질문으로 화제를 돌려요.','대부분은 관심의 표현이에요. 마음에 오래 담아 두지 않기.','너무 불편하면 잠깐 바람 쐬러 나가도 괜찮아요.']},
+ report:{n:'보고·회의 준비 체크',tool:'check',q:['결론을 한 문장으로 정리했다','근거가 되는 숫자를 세 개 챙겼다','예상 질문 두 개에 답을 준비했다','막힌 점과 필요한 도움을 적어 뒀다'],ok:'좋아요, 이 정도면 자신 있게 보고해도 돼요.',tip:['보고는 결론 먼저, 이유는 그다음에.','막히면 혼자 끌어안지 말고 중간에 바로 공유해요.','실수는 숨기지 말고 원인과 해결책을 같이 말해요.']},
+ self:{n:'나를 챙기는 체크',tool:'check',q:['오늘 나만을 위한 10분을 썼다','미뤄 둔 나를 위한 물건 하나를 골랐다','수고한 나에게 "고생했어"라고 말해 줬다'],ok:'좋아, 오늘은 나도 챙긴 날이야.',tip:['남 챙기느라 나를 빼먹지 않기.','하루 10분은 나만을 위한 시간으로 비워 두기.','도움을 받는 것도 괜찮아요. 혼자 다 하지 않아도 돼요.']}
+};
+const P=[
+ {id:'me',name:'나',tag:'나에게',desc:'내가 나에게 하는 단호한 혼잣말',g:'f',pitch:1,rate:1,c:'#ffe066',av:{t:'me',hair:'#2f2a26',shirt:'#2b50d6'},
+  comfort:['오늘도 버틴 나, 진짜 잘했어.','완벽하지 않아도 괜찮아. 나는 충분히 애쓰고 있어.','힘든 날엔 쉬어도 돼. 쉬는 것도 다시 가기 위한 거야.','내가 나를 제일 먼저 믿어 주자. 할 수 있어.'],
+  groups:[
+  {n:'운동·다이어트',items:[['운동하기 싫을 때','운동복만 입자. 입으면 반은 한 거야. 딱 10분만 하고 그만둬도 돼.','move'],['헬스장 가기 귀찮을 때','가기만 하면 돼. 가서 조금만 하고 와도 오늘은 출석한 거야.','start'],['다이어트 중단하고 싶을 때','여기서 그만두면 또 처음부터야. 오늘 하루만 더 버텨 보자.','diet'],['한 번 폭식하고 포기하고 싶을 때','한 끼 망친 거지 다이어트를 망친 게 아니야. 다음 끼니부터 다시.','diet'],['야식이 당길 때','지금 배고픈 거 아니고 심심한 거야. 물 한 잔 마시고 양치해.','diet'],['체중계 숫자에 실망할 때','숫자는 매일 출렁여. 거울이랑 옷 핏을 봐. 분명 달라지고 있어.','diet'],['엘리베이터만 탈 때','두 층만 걸어 올라가자. 그게 쌓여서 체력이 돼.','move']]},
+  {n:'일·공부',items:[['할 일을 미룰 때','내일의 나도 지금의 나랑 똑같이 귀찮아해. 지금 5분만 하자.','start'],['공부하다 딴짓할 때','폰 내려놔. 25분만 집중하면 쉬게 해 줄게.','focus'],['마감이 코앞일 때','완벽하게 말고 일단 끝내. 고치는 건 그다음이야.','focus'],['출근하기 싫을 때','오늘 하루만 버티자. 퇴근길에 맛있는 거 사 줄게.','mood'],['계획만 세우고 안 할 때','계획표 꾸미는 건 일이 아니야. 첫 줄 하나만 지금 해.','start']]},
+  {n:'생활 습관',items:[['알람 끄고 다시 잘 때','5분만 더는 거짓말이야. 지금 발부터 바닥에 내려.','wake'],['밤늦게까지 폰 볼 때','그 영상 내일 봐도 똑같아. 지금 자는 게 내일의 나를 살리는 거야.','sleep'],['방이 엉망일 때','5분만 치우자. 방이 정리되면 머리도 정리돼.','clean'],['물을 안 마셨을 때','오늘 커피만 마셨지? 물 한 잔부터.','eat'],['술 한 잔 더 하고 싶을 때','여기서 멈추면 내일 아침의 내가 고마워해.','health']]},
+  {n:'돈',items:[['충동구매하고 싶을 때','이거 없어서 지금까지 불편했어? 아니잖아. 장바구니 닫아.','money'],['배달 앱을 켰을 때','냉장고부터 열어 봐. 배달비면 한 끼를 더 먹어.','money'],['저축을 미룰 때','남는 돈으로 저축하면 영원히 못 모아. 오늘 만 원이라도 떼어 놔.','money']]},
+  {n:'마음',items:[['남과 비교할 때','남의 하이라이트랑 내 비하인드를 비교하지 마. 어제의 나랑만 비교해.','mood'],['실수하고 자책할 때','한 번 실수한 거지 내가 실패한 게 아니야. 다시 하면 돼.','mood'],['포기하고 싶을 때','여기까지 온 것도 대단해. 쉬었다 가도 돼. 대신 멈추지는 말자.','mood'],['화나서 말하려 할 때','지금 그 말 하면 후회해. 숨 세 번 쉬고 다시 생각해.','calm'],['걱정이 많을 때','아직 일어나지도 않은 일이야. 지금 할 수 있는 것만 하자.','mood']]}]},
+ {id:'friend',name:'친구',tag:'찐친에게',desc:'팩폭하다가도 제일 먼저 달려오는 찐친',g:'f',pitch:1.08,rate:1.1,c:'#ffc9c9',av:{t:'friend',hair:'#3b2a20',shirt:'#f76707',cap:'#e03131'},
+  comfort:['야, 오늘 진짜 고생했다. 나와, 맛있는 거 사 줄게.','너 잘못 아니야. 내가 장담해.','힘들면 그냥 전화해. 아무 말 안 해도 돼, 들어 줄게.','넌 내 자랑이야. 그거 잊지 마.'],
+  groups:[
+  {n:'생활·건강',items:[['약속에 늦을 때','야, 또 늦어? 네 다 왔어는 이제 안 믿어. 10분만 일찍 나와.','wake'],['밤새 게임할 때','눈 밑에 다크서클 봐. 오늘은 게임 접고 일찍 자라.','sleep'],['운동을 미룰 때','작심삼일도 열 번 하면 한 달이야. 내일 아침에 같이 걷자.','move'],['다이어트 포기하려 할 때','치킨 한 번 먹었다고 끝난 거 아니야. 내일 다시 하면 돼.','diet'],['술을 너무 마실 때','야, 그만 마셔. 내일 후회하는 거 내가 제일 잘 알아.','health']]},
+  {n:'연애·관계',items:[['답장만 기다릴 때','답장 기다리면서 폰만 보지 마. 네 시간 아까워.','phone'],['나쁜 연애를 못 끊을 때','너 그 사람 얘기할 때마다 울잖아. 그건 사랑이 아니라 습관이야.','calm'],['헤어진 사람한테 연락하려 할 때','새벽에 보내는 그 문자, 아침에 무조건 후회해. 폰 내려놔.','calm'],['거절을 못 할 때','싫으면 싫다고 해. 다 들어주면 너만 지쳐.','calm']]},
+  {n:'돈',items:[['또 충동구매했을 때','택배 또 왔어? 이번 달 카드값 보고도 그럴 수 있나 보자.','money'],['돈 빌려 달라는 사람이 있을 때','돈 빌려주는 순간 돈도 잃고 사람도 잃어. 신중하게 해.','money']]},
+  {n:'마음',items:[['자기 비하할 때','야, 내 친구 욕하지 마. 너 생각보다 훨씬 괜찮은 사람이야.','mood'],['연락이 뜸할 때','살아 있냐? 바빠도 한 달에 한 번은 얼굴 보자.','talk'],['혼자 끙끙 앓을 때','왜 말을 안 해. 친구 좋다는 게 뭐야, 나한테 털어놔.','mood'],['도전 앞에서 망설일 때','안 해 보면 평생 궁금해. 망하면 내가 밥 살게. 해 봐.','start']]}]},
+ {id:'lover',name:'연인',tag:'연인에게',desc:'다정하게 챙기다 서운함도 숨기지 않는 연인',g:'f',pitch:1.12,rate:.98,c:'#ffa8a8',av:{t:'lover',hair:'#4a2a1d',shirt:'#e64980'},
+  comfort:['오늘 많이 힘들었지. 내가 꼭 안아 줄게.','세상 사람들이 다 몰라줘도 나는 자기 편이야.','자기는 있는 그대로 충분히 멋있어.','아무 생각 하지 말고, 오늘은 내 목소리 들으면서 자.'],
+  groups:[
+  {n:'건강·생활',items:[['밥을 거를 때','자기야, 오늘 밥 먹었어? 굶으면 나 속상해. 사진 찍어서 보내 줘.','eat'],['늦게까지 안 잘 때','아직 안 자? 내일 피곤하잖아. 같이 폰 내려놓고 자자.','sleep'],['운동을 미룰 때','주말에 같이 걷자. 손잡고 걸으면 운동도 데이트야.','move'],['술을 많이 마실 때','오늘은 적당히 마셔. 들어가면 꼭 도착했다고 연락하고.','health'],['아픈데 참을 때','아프면 참지 말고 병원 가. 내가 죽 사 갈게.','health']]},
+  {n:'일·공부',items:[['일만 할 때','오늘 할 일은 집중해서 빨리 끝내고, 저녁은 나랑 먹자.','focus'],['마감 앞두고 딴짓할 때','지금 나랑 카톡할 때가 아니야. 끝내고 연락해, 기다릴게.','focus'],['자신 없어할 때','자기는 할 수 있어. 내가 제일 잘 알잖아.','mood']]},
+  {n:'우리 사이',items:[['연락이 없을 때','바쁜 건 아는데 한 줄만 보내 줘. 잘 지내는지만 알면 돼.','talk'],['약속에 늦을 때','또 늦었어? 기다리는 건 괜찮은데 늦으면 미리 말해 줘.','wake'],['기념일을 잊었을 때','오늘 무슨 날인지 기억 안 나? 서운하다, 진짜.','talk'],['같이 있을 때 폰만 볼 때','나랑 있을 땐 폰 좀 내려놔. 나 여기 있어.','phone'],['싸우고 말을 안 할 때','화난 건 알겠는데 말을 해 줘야 알지. 우리 이야기하자.','calm']]},
+  {n:'돈',items:[['데이트 비용을 무리할 때','비싼 데 안 가도 돼. 자기랑 있으면 편의점도 좋아.','money'],['충동구매할 때','그거 또 샀어? 우리 여행 가려고 모으기로 했잖아.','money']]}]},
+ {id:'mom',name:'엄마',tag:'육아 4단계',desc:'걱정 많고 다정한 엄마 말투',g:'f',pitch:1.15,rate:1,c:'#ffb3c7',av:{t:'mom',hair:'#4a2c1d',shirt:'#e8618c'},
+  comfort:['오늘 많이 힘들었지. 괜찮아, 엄마는 언제나 네 편이야.','잘하려고 애쓴 거 엄마가 다 알아. 오늘은 그냥 푹 쉬어.','넘어져도 괜찮아. 다시 일어나면 되고, 못 일어나겠으면 엄마가 잡아 줄게.','따뜻한 거 하나 먹고 일찍 자. 내일은 오늘보다 나을 거야.'],
+  groups:[
+  {n:'학령전기',items:[['아침에 안 일어날 때','해님이 벌써 일어났대~ 우리 {n}도 일어나자. 하나, 둘, 셋!','wake'],['양치 안 하려고 할 때','이 안 닦으면 충치 벌레가 이 집에 이사 온다? 아~ 해 봐.','play'],['밥 먹으며 돌아다닐 때','밥은 앉아서 먹는 거야. 한 숟갈 먹고 놀기로 했지?','eat'],['편식할 때','당근 한 개만 먹어 보자. 먹으면 눈이 반짝반짝해진대.','eat'],['장난감을 안 치울 때','장난감들도 집에 가고 싶대. 누가 더 빨리 치우나 시합!','play'],['유튜브를 더 보겠다고 할 때','약속한 거 두 개 다 봤지? 이제 눈도 쉬어야 해.','phone'],['떼쓰고 울 때','울면 엄마가 무슨 말인지 몰라. 숨 크게 쉬고 말로 해 줘.','calm'],['친구나 동생이랑 싸울 때','때리는 건 절대 안 돼. 속상하면 하지 마, 라고 말하는 거야.','calm'],['위험하게 뛰어다닐 때','길에서는 엄마 손 꼭! 차는 너를 못 볼 수도 있어.','safe'],['인사를 안 할 때','어른 만나면 뭐라고 하지? 그렇지, 안녕하세요, 하는 거야.','play'],['화장실을 참을 때','쉬 마려우면 참지 말고 바로 말해야 해. 다녀오자.','play'],['안 자려고 할 때','인형들도 다 잠들었네. 우리 {n}도 눈 감고 꿈나라 가자.','sleep']]},
+  {n:'초등학생',items:[['등교 준비가 느릴 때','8시야! 양말은 왜 아직 한 짝이야? 빨리빨리!','play'],['숙제를 미룰 때','숙제 먼저 하고 놀기로 했잖아. 엄마가 몇 번 말해?','focus'],['알림장·준비물을 안 챙길 때','내일 준비물 뭐야? 아침에 찾지 말고 지금 가방 싸 놔.','ready'],['게임을 안 끌 때','딱 한 판이라며. 그게 벌써 다섯 판째야. 꺼.','phone'],['학원 가기 싫다고 할 때','가기 싫은 날도 있지. 그래도 오늘은 가고, 얘기는 다녀와서 하자.','mood'],['간식만 먹고 밥을 안 먹을 때','과자로 배 채우면 키 안 큰다? 밥부터 먹어.','eat'],['씻기 싫어할 때','밖에서 놀다 왔으면 손부터 씻어. 세균이 바글바글해.','play'],['방이 엉망일 때','방이 아니라 전쟁터네. 자기 전까지 바닥은 보이게 해 놔.','clean'],['친구 문제로 속상해할 때','친구가 그랬구나. 엄마는 네 편이야. 그래도 너도 먼저 말해 봐.','mood'],['말버릇이 나빠질 때','그런 말은 어디서 배웠어? 우리 집에선 그런 말 안 써.','calm'],['늦게까지 안 잘 때','키는 잘 때 크는 거야. 10시 넘었다, 불 끈다.','sleep'],['밖에서 안 놀 때','하루 종일 집에만 있지 말고 나가서 좀 뛰어놀아.','move'],['용돈을 금방 다 쓸 때','벌써 다 썼어? 사고 싶은 거 있으면 모아서 사는 거야.','money']]},
+  {n:'중학생',items:[['아침에 몇 번을 깨워도 안 일어날 때','엄마가 세 번째 깨우는 거야. 지각하면 엄마 탓 하지 마.','wake'],['폰을 손에서 안 놓을 때','밥 먹을 때만이라도 폰 좀 내려놔. 폰이랑 사니?','phone'],['밤새 SNS나 게임을 할 때','새벽 2시에 불 켜져 있더라. 그러니까 아침에 못 일어나지.','sleep'],['시험 기간인데 공부를 안 할 때','시험 일주일 남았어. 지금 안 하면 언제 할 건데?','focus'],['방문 닫고 대화를 안 할 때','문 닫는 건 괜찮아. 근데 엄마 말은 좀 듣고 닫아.','talk'],['말대꾸하거나 말투가 날카로울 때','말을 왜 그렇게 해? 엄마도 사람이야, 기분 상해.','calm'],['외모에만 신경 쓸 때','거울 앞에서 30분이야. 그 시간에 단어 30개는 외웠겠다.','focus'],['귀가가 늦을 때','늦으면 늦는다고 연락을 해야지. 엄마 걱정하는 거 몰라?','talk'],['아침을 거를 때','한 입이라도 먹고 가. 빈속으로 가면 수업 시간에 머리 안 돌아.','eat'],['친구한테 휩쓸릴 때','친구가 하자고 다 따라 하는 거 아니야. 네 생각은 뭔데?','calm'],['학원을 빠질 때','학원비가 얼만데 빠져? 힘들면 말을 해, 몰래 빠지지 말고.','talk'],['방 청소를 안 할 때','엄마가 네 방 치우는 사람 아니다. 주말까지 정리해.','clean']]},
+  {n:'고등학생~성인',items:[['수능·성적이 걱정될 때','지금 1년이 평생을 좌우해. 조금만 더 버텨, 엄마가 응원할게.','focus'],['공부한다면서 폰을 볼 때','책상에 앉아 있다고 공부하는 게 아니야. 폰은 거실에 두고 들어가.','phone'],['잠을 너무 줄일 때','잠 줄인다고 성적 안 올라. 쓰러지면 다 소용없어.','sleep'],['진로 고민으로 방황할 때','뭘 하고 싶은지 모르겠으면 일단 할 수 있는 거부터 해 봐.','mood'],['대학생: 수업을 빠지고 놀 때','등록금 생각하면 수업 하나 빠질 때마다 돈 버리는 거야.','focus'],['술 마시고 늦게 들어올 때','몇 시야 지금? 술은 적당히. 들어올 때 연락은 하랬지.','health'],['취업 준비를 미룰 때','남들 다 준비하는데 너 혼자 천하태평이구나. 이력서는 썼어?','focus'],['돈 관리를 못 할 때','월급 들어오면 저축부터 떼 놔. 남는 돈으로 저축하면 영원히 못 모아.','money'],['끼니를 대충 때울 때','또 라면이야? 밥 제대로 챙겨 먹어. 반찬 보내 줄까?','eat'],['자취하면서 연락이 없을 때','살아는 있니? 일주일에 한 번은 전화 좀 해라.','talk'],['건강을 안 챙길 때','젊다고 막 살면 나중에 다 돌아와. 하루 30분은 걸어.','move'],['연애·결혼 이야기를 할 때','결혼하라는 거 아니야. 그냥 좋은 사람 만나서 행복했으면 하는 거지.','mood'],['일 때문에 지쳐 보일 때','너무 무리하지 마. 회사는 너 없어도 돌아가지만 엄마는 너 없으면 안 돼.','mood']]}]},
+ {id:'dad',name:'아빠',tag:'육아 4단계',desc:'짧고 무뚝뚝하지만 속은 따뜻한 아빠',g:'m',pitch:.72,rate:.93,c:'#b5c7ff',av:{t:'dad',hair:'#2b2b2b',shirt:'#3b5bdb'},
+  comfort:['힘들면 힘들다고 해도 돼. 아빠가 들어 줄게.','지금까지 잘 해 왔어. 너무 몰아세우지 마라.','인생 길다. 오늘 하루로 결정되는 거 하나도 없다.','아빠는 네가 뭘 해도 자랑스럽다. 그건 안 변해.'],
+  groups:[
+  {n:'학령전기',items:[['아침에 안 일어날 때','아빠가 비행기 태워서 깨워 줄까? 하나, 둘, 출발!','wake'],['밥 안 먹고 장난칠 때','밥 다 먹으면 아빠랑 놀이터 간다. 안 먹으면 못 가.','eat'],['떼쓸 때','울어도 안 되는 건 안 돼. 다 울면 아빠한테 와.','calm'],['위험한 데 올라갈 때','거기 내려와. 다치면 아빠 마음이 더 아파.','safe'],['장난감을 안 치울 때','아빠가 셋 셀 동안 정리 못 하면 장난감 쉬게 한다.','play'],['동생이랑 싸울 때','먼저 양보하는 사람이 진짜 멋있는 거야. 악수하고 화해해.','calm'],['안 자려고 할 때','불 끈다. 아빠도 같이 누울게, 눈 감아.','sleep']]},
+  {n:'초등학생',items:[['숙제를 안 할 때','숙제 다 했어? 검사한다.','focus'],['게임을 오래 할 때','시간 다 됐다. 약속은 지키는 거야.','phone'],['자세가 구부정할 때','허리 펴. 그렇게 앉으면 키 안 큰다.','move'],['운동 안 할 때','주말에 아빠랑 자전거 타러 가자. 빼기 없기.','move'],['거짓말했을 때','실수는 괜찮아. 근데 거짓말은 안 돼. 솔직하게 말해.','calm'],['인사를 안 할 때','어른 보면 먼저 인사해. 그게 기본이야.','play'],['물건을 함부로 쓸 때','물건 아껴 써. 그거 공짜로 생긴 거 아니다.','money']]},
+  {n:'중학생',items:[['폰을 안 놓을 때','밥상에서 폰 치워. 두 번 말 안 한다.','phone'],['말대꾸할 때','할 말 있으면 해. 대신 말투는 똑바로.','calm'],['성적이 떨어졌을 때','점수 가지고 뭐라 안 해. 노력했는지만 말해 봐.','focus'],['늦게 들어올 때','몇 시까지 들어오기로 했지? 연락 없이 늦지 마.','talk'],['친구 문제로 힘들 때','아빠도 그 나이 때 그랬다. 시간 지나면 별거 아니야.','mood'],['주말에 늦잠 잘 때','주말이라고 해가 중천까지 자는 거 아니다. 일어나.','wake'],['운동 안 할 때','공부도 체력이 있어야 해. 하루 30분은 몸 움직여.','move']]},
+  {n:'고등학생~성인',items:[['수능이 다가올 때','끝까지 가 보는 사람이 이기는 거다. 조금만 더 해.','focus'],['진로를 고민할 때','네가 하고 싶은 거 해. 대신 책임도 네가 지는 거다.','mood'],['술 마시고 늦을 때','술은 배워도 술에 먹히지는 마라.','health'],['운전할 때','운전은 무조건 방어운전이다. 급하게 가지 마.','safe'],['돈을 막 쓸 때','버는 것보다 지키는 게 어려운 거다. 통장 쪼개라.','money'],['회사 일이 힘들 때','힘들면 그만둬도 돼. 근데 다음 거 정하고 그만둬.','mood'],['연락이 뜸할 때','엄마가 너 연락 기다린다. 전화 한 통 해라.','talk'],['건강을 안 챙길 때','아프고 나서 후회해 봐야 늦는다. 건강검진 받아.','health']]}]},
+ {id:'grandma',name:'할머니',tag:'손주에게',desc:'걱정 많고 한없이 다정한 할머니',g:'f',pitch:.95,rate:.85,c:'#ffd8a8',av:{t:'grandma',hair:'#cfc8c0',shirt:'#a61e4d'},
+  comfort:['아이고 우리 강아지, 많이 힘들었지. 할미가 안아 주마.','세상이 다 너를 몰라줘도 할미는 네가 제일 귀하다.','속상한 건 다 지나간다. 할미가 살아 보니 그렇더라.','배고프지? 따뜻한 밥 먹고 한숨 푹 자거라.'],
+  groups:[
+  {n:'어린 손주',items:[['밥을 조금 먹을 때','아이고 우리 강아지, 그거 먹고 어떻게 크누. 한 숟갈만 더 먹자.','eat'],['얇게 입고 나갈 때','감기 들라. 내복 입고 나가거라, 할미 말 들어.','safe'],['맨발로 돌아다닐 때','발 시리다, 양말 신어. 배도 꼭 덮고.','safe'],['떼쓸 때','아이고, 그래도 엄마 말 들어야지. 할미가 맛있는 거 해 줄게.','calm'],['안 자려고 할 때','할미가 옛날얘기 해 줄 테니 눈 감아 봐라.','sleep'],['군것질만 할 때','과자 말고 할미가 쪄 준 고구마 먹어. 몸에 좋은 거야.','eat']]},
+  {n:'학생 손주',items:[['공부한다고 밤샐 때','공부도 몸이 성해야 하는 거다. 일찍 자거라.','sleep'],['게임만 할 때','눈 나빠진다. 고만 하고 나가서 바람 좀 쐬어라.','phone'],['인사를 안 할 때','어른들 오시면 먼저 인사드려야지. 그래야 사랑받는다.','play'],['용돈 받을 때','할미가 주는 거 아껴 쓰고, 먹고 싶은 거 사 먹어라.','money'],['살이 빠졌을 때','아이고 얼굴이 반쪽이 됐네. 밥은 잘 먹고 다니냐?','eat']]},
+  {n:'다 큰 손주',items:[['결혼 이야기를 할 때','할미 살아 있을 때 좋은 짝 데려와서 얼굴 한번 보여 다오.','mood'],['연락이 뜸할 때','바쁜 거 안다. 그래도 할미한테 목소리 한 번 들려주라.','talk'],['일만 할 때','돈도 좋지만 몸 상하면 다 소용없다. 쉬엄쉬엄 해라.','mood'],['명절에 못 올 때','못 와도 괜찮다. 밥 꼭 챙겨 먹고 아프지만 말아라.','eat'],['운전할 때','차 조심하고 천천히 다녀라. 할미는 그게 제일 걱정이다.','safe']]}]},
+ {id:'grandpa',name:'할아버지',tag:'손주에게',desc:'근엄하지만 손주에겐 한없이 약한 할아버지',g:'m',pitch:.62,rate:.82,c:'#d0bfff',av:{t:'grandpa',hair:'#d9d4ce',shirt:'#5c5f66'},
+  comfort:['허허, 괜찮다. 살다 보면 넘어지는 날도 있는 거다.','할애비는 네가 무엇을 하든 네 편이다.','큰 나무도 바람 맞으며 크는 거다. 너도 잘 크고 있다.','오늘은 푹 쉬거라. 내일은 또 내일의 해가 뜬다.'],
+  groups:[
+  {n:'어린 손주',items:[['밥투정할 때','허허, 밥알 하나에 농부 땀이 몇 방울인지 아느냐. 남기지 말고 먹거라.','eat'],['위험하게 뛰어다닐 때','뛰지 말고 천천히 걸어라. 넘어지면 할애비 가슴이 철렁한다.','safe'],['인사를 안 할 때','사람은 인사가 첫째다. 어른 보면 허리 숙여 인사하거라.','play'],['떼쓸 때','울지 말고, 무엇이 속상한지 할애비한테 말해 보거라.','calm'],['TV만 볼 때','텔레비전 고만 보고 할애비랑 산책 가자.','move']]},
+  {n:'학생 손주',items:[['공부 안 할 때','배워서 남 주는 거 아니다. 하루에 한 장이라도 읽거라.','focus'],['자세가 나쁠 때','어깨 펴고 앉아라. 자세가 바르면 마음도 바르게 된다.','move'],['용돈을 헤프게 쓸 때','돈은 쓰기는 쉬워도 모으기는 어렵다. 반은 저금하거라.','money'],['늦잠 잘 때','해 뜨면 일어나는 거다. 아침을 이기는 사람이 하루를 이긴다.','wake'],['폰만 볼 때','그 손바닥만 한 거 고만 보고 할애비 얼굴 좀 보자.','phone']]},
+  {n:'다 큰 손주',items:[['직장 일로 힘들 때','참는 것도 실력이다. 그래도 아니다 싶으면 할애비한테 말해라.','mood'],['술을 많이 마실 때','술은 어른한테 배우고, 석 잔은 넘기지 말거라.','health'],['결혼 이야기를 할 때','좋은 사람 만나는 게 제일 큰 복이다. 서두르지는 말거라.','mood'],['연락이 뜸할 때','할애비 아직 정정하다. 그래도 가끔 전화는 하거라.','talk'],['건강을 안 챙길 때','건강은 젊을 때 지키는 거다. 아프고 나서 지키려면 늦는다.','health']]}]},
+ {id:'son',name:'아들',tag:'부모님께',desc:'무심한 듯 툭, 걱정을 담은 아들',g:'m',pitch:.88,rate:1.05,c:'#9fe0f5',av:{t:'son',hair:'#3a2a1f',shirt:'#1c7ed6'},hon:true,
+  comfort:['요즘 좀 힘들어 보여서. 내가 옆에 있잖아.','말 안 해도 다 알아. 그동안 고생 많았어.','오늘은 내가 맛있는 거 살게. 아무 생각 하지 말고 쉬어.','진짜 고마워. 표현은 잘 못 해도 늘 생각해.'],
+  groups:[
+  {n:'건강',items:[['끼니를 거를 때','밥 먹었어? 또 대충 때웠지. 제대로 좀 먹어.','eat'],['건강검진을 미룰 때','검진 예약 내가 잡아 놓을게. 이번엔 꼭 가.','health'],['술이나 담배를 할 때','그거 좀 줄여. 나 나중에 효도할 시간은 줘야지.','health'],['약을 안 챙겨 먹을 때','약 먹었어? 알람 맞춰 놨잖아. 꼭 챙겨.','health'],['운동을 안 할 때','저녁 먹고 산책이라도 해. 걷는 게 제일 좋대.','move'],['무거운 걸 혼자 들 때','그런 건 나 부르라니까. 허리 나가면 어쩌려고.','safe']]},
+  {n:'생활',items:[['사기 문자를 믿을 때','그런 문자 링크 절대 누르지 마. 모르면 나한테 먼저 물어봐.','scam'],['늦게까지 TV를 볼 때','그러다 소파에서 잠들어. 들어가서 자.','sleep'],['무리해서 일할 때','나이 생각해. 이제 좀 쉬엄쉬엄 해도 돼.','mood']]},
+  {n:'마음',items:[['잔소리를 너무 많이 할 때','알았어, 알았어. 나도 다 생각하고 있어. 믿어 줘.','calm'],['자기 건 안 사고 아낄 때','자식 걱정 말고 하고 싶은 거 좀 하고 살아.','self'],['혼자 끙끙 앓을 때','아프면 말을 해. 나중에 알면 내가 더 속상해.','talk']]}]},
+ {id:'daughter',name:'딸',tag:'부모님께',desc:'다정하게 챙기다 팩트로 찌르는 딸',g:'f',pitch:1.32,rate:1.08,c:'#ffc2e2',av:{t:'daughter',hair:'#5a3420',shirt:'#d6336c'},hon:true,
+  comfort:['오늘 진짜 고생 많았어. 꼭 안아 주고 싶다.','나한테는 세상에서 제일 멋진 사람이야. 알지?','속상한 일 있으면 다 털어놔. 밤새 들어 줄게.','오늘은 아무것도 안 해도 돼. 그냥 쉬어도 괜찮아.'],
+  groups:[
+  {n:'건강',items:[['끼니를 거를 때','또 밥 안 먹었지? 내가 다 알아. 지금 당장 먹어.','eat'],['건강검진을 미룰 때','올해 검진 안 받으면 나 진짜 화낸다? 예약 문자 보냈어.','health'],['술이나 담배를 할 때','건강하게 오래 살아야 내가 효도하지. 한 잔만 덜 마셔.','health'],['약을 안 챙겨 먹을 때','약통 봤는데 그대로더라. 오늘 거 먹은 거 맞아?','health'],['운동을 안 할 때','만 보 걷기 앱 깔아 놨어. 오늘 몇 보 걸었는지 보내 줘.','move'],['무리해서 일할 때','몸이 재산이야. 아프면 그동안 번 거 병원비로 다 나가.','mood']]},
+  {n:'생활',items:[['사기 문자를 믿을 때','은행은 문자로 링크 안 보내! 누르기 전에 나한테 전화해.','scam'],['옷을 대충 입고 나갈 때','그 옷 몇 년째야? 내가 하나 사 줄게, 그거 입어.','self'],['늦게까지 안 잘 때','새벽에 왜 카톡 읽음 표시가 떠? 빨리 자.','sleep']]},
+  {n:'마음',items:[['스트레스를 혼자 참을 때','힘든 거 있으면 나한테 다 말해. 혼자 참지 마.','mood'],['자기 건 안 사고 아낄 때','자식들 다 컸어. 이제 자기 자신한테 좀 써.','self'],['부부싸움을 할 때','둘이 또 싸웠지? 서로 한 마디씩만 덜 하면 돼.','calm']]}]},
+ {id:'wife',name:'부인',tag:'남편에게',desc:'애정 어린 짜증, 아내의 말투',g:'f',pitch:1.1,rate:1,c:'#e3c8ff',av:{t:'wife',hair:'#3a2218',shirt:'#9c36b5'},
+  comfort:['여보, 오늘 많이 지쳤지. 고생했어, 정말.','당신이 있어서 우리 가족이 버티는 거야. 고마워.','다 잘될 거야. 안 되면 같이 다시 하면 되지.','오늘은 아무 말 안 해도 돼. 그냥 옆에 있을게.'],
+  groups:[
+  {n:'생활',items:[['양말을 아무 데나 벗어 둘 때','여보, 양말은 왜 항상 거실에서 발견돼? 빨래통 어디 있는지 몰라?','clean'],['설거지·집안일을 안 할 때','도와주는 게 아니라 같이 하는 거야. 설거지는 자기 담당.','clean'],['소파에서 폰만 볼 때','주말에 소파랑 한 몸이네. 같이 장 보러 가자.','phone'],['충동구매를 할 때','또 택배야? 이거 진짜 필요해서 산 거 맞아?','money'],['늦으면서 연락을 안 할 때','늦으면 늦는다고 문자 한 통만 해. 걱정돼서 잠을 못 자잖아.','talk']]},
+  {n:'건강',items:[['술자리가 잦을 때','이번 주만 술자리 세 번째야. 간도 좀 쉬게 해 줘.','health'],['담배를 끊지 못할 때','금연한다며. 냄새 다 나. 나랑 오래 살 거면 끊어.','health'],['건강검진을 미룰 때','검진 예약했으니까 이번엔 무조건 가. 핑계 없기.','health'],['운전을 험하게 할 때','천천히 가. 급할 거 하나도 없어. 애들 타고 있잖아.','safe']]},
+  {n:'우리 가족',items:[['기념일을 잊었을 때','오늘 무슨 날인지 몰라? 진짜 모르는 거야?','talk'],['아이와 시간을 안 보낼 때','애들 금방 커. 오늘은 폰 내려놓고 30분만 같이 놀아 줘.','phone'],['힘든 걸 말 안 할 때','요즘 무슨 일 있지? 혼자 끙끙대지 말고 나한테 얘기해.','mood']]}]},
+ {id:'husband',name:'남편',tag:'아내에게',desc:'돌려 말해도 할 말은 하는 남편',g:'m',pitch:.82,rate:.97,c:'#ffd6a5',av:{t:'husband',hair:'#2f2420',shirt:'#e8590c'},
+  comfort:['여보, 오늘 힘들었지. 내가 다 들어 줄게.','당신은 충분히 잘하고 있어. 너무 애쓰지 마.','무슨 일이 있어도 나는 당신 편이야.','오늘 저녁은 내가 할게. 따뜻한 차 한 잔 마시고 쉬어.'],
+  groups:[
+  {n:'건강',items:[['끼니를 거를 때','여보, 오늘 커피만 마셨지? 밥 좀 제대로 먹어.','eat'],['늦게까지 안 잘 때','또 새벽까지 폰 보다가 아침에 힘들어한다. 이제 자자.','sleep'],['운동을 미룰 때','같이 저녁에 걷자. 나도 뱃살 빼야 돼.','move'],['몸이 아픈데 참을 때','아프면 병원 가. 참는다고 낫지 않아. 내가 데려다줄게.','health'],['운전 중 폰을 볼 때','운전할 땐 폰 보지 마. 진짜 위험해, 부탁이야.','safe']]},
+  {n:'생활',items:[['혼자 집안일을 다 할 때','그거 내가 할게. 좀 앉아 있어. 왜 혼자 다 하려고 해.','self'],['장바구니가 가득할 때','장바구니에 쉰 개 담겨 있던데. 일단 하룻밤만 자고 결정하자.','money'],['친정에 연락을 안 할 때','장모님한테 전화 한 번 드려. 기다리실 거야.','talk']]},
+  {n:'마음',items:[['무리해서 일할 때','회사 일 너무 끌어안지 마. 당신 건강이 먼저야.','mood'],['걱정을 너무 많이 할 때','아직 일어나지도 않은 일이야. 생기면 그때 같이 해결하자.','mood'],['스트레스를 받을 때','오늘은 아무것도 하지 마. 저녁은 내가 시킬게.','mood'],['자기 건 안 사고 아낄 때','애들 것만 사지 말고 당신 것도 좀 사. 사고 싶은 거 있잖아.','self']]}]},
+ {id:'relative',name:'친척',tag:'명절 이모·삼촌',desc:'명절마다 듣는 이모와 삼촌의 관심',g:'f',pitch:1.05,rate:1.08,c:'#c3fae8',av:{t:'aunt',hair:'#5b3a29',shirt:'#0c8599'},
+  comfort:['너무 신경 쓰지 마. 다 잘되라고 하는 소리야.','네 속도대로 가면 돼. 다들 결국 자리 잡더라.','이모는 네가 건강하고 웃고 있으면 그걸로 됐어.','올해도 고생 많았다. 이거 용돈이야, 맛있는 거 사 먹어.'],
+  groups:[
+  {n:'학생 조카',items:[['성적을 물어볼 때','그래서 이번에 몇 등 했어? 공부는 잘 되고?','deflect'],['대학 이야기를 할 때','어느 대학 갈 거야? 요즘은 미리미리 준비해야 한다더라.','deflect'],['키·외모 이야기를 할 때','많이 컸네! 근데 살이 좀 붙었나? 운동 좀 해라.','move'],['폰만 볼 때','어른들 앞에서 폰만 보고 있으면 쓰나. 같이 얘기 좀 하자.','phone']]},
+  {n:'취준·직장 조카',items:[['취업 이야기를 할 때','취업은 했어? 아직이면 공무원 시험은 어때?','deflect'],['연봉을 물어볼 때','회사 다니니까 좋지? 연봉은 얼마나 받아?','deflect'],['이직 이야기를 할 때','요즘 젊은 사람들은 회사를 너무 쉽게 옮기더라. 한 곳에서 버텨야지.','mood'],['돈 모으라고 할 때','벌 때 모아야 해. 차는 나중에 사고 집부터 생각해.','money']]},
+  {n:'결혼·가족',items:[['결혼 이야기를 할 때','만나는 사람은 있어? 더 늦기 전에 가야지.','deflect'],['아이 이야기를 할 때','결혼했으면 애는 언제 낳아? 하나는 외로워.','deflect'],['효도 이야기를 할 때','엄마 아빠 고생 많이 하셨다. 효도 잘해라.','talk'],['명절 일손이 필요할 때','와서 전 좀 부쳐. 앉아만 있지 말고.','clean']]}]},
+ {id:'teacher',name:'선생님',tag:'학생에게',desc:'존중하지만 단호한 선생님',g:'f',pitch:1.05,rate:.97,c:'#b2f2bb',av:{t:'teacher',hair:'#3b2a20',shirt:'#5f3dc4'},
+  comfort:['선생님은 네가 노력하는 거 다 보고 있어.','잘하지 않아도 괜찮아. 어제보다 조금 나으면 충분해.','힘든 일 있으면 언제든 선생님한테 와서 이야기해.','너는 생각보다 훨씬 괜찮은 사람이야.'],
+  groups:[
+  {n:'수업',items:[['수업 시간에 졸 때','많이 피곤하구나. 일어나서 세수 한 번 하고 오자.','wake'],['수업 중에 떠들 때','지금은 친구 말고 선생님 말에 집중할 시간이야.','focus'],['숙제를 안 해 왔을 때','숙제는 너를 위한 거야. 내일까지 해 오면 선생님이 꼭 확인할게.','focus'],['준비물을 안 챙겼을 때','어제 알림장 확인했니? 오늘 집에 가면 가방부터 챙기자.','ready'],['수업 중에 폰을 볼 때','수업 끝나면 마음껏 봐. 지금은 가방에 넣어 두자.','phone']]},
+  {n:'학교생활',items:[['지각할 때','늦을 수도 있어. 그래도 연락 없이 늦으면 걱정돼. 다음엔 꼭 알려 줘.','wake'],['친구와 다툴 때','누가 먼저가 아니라 어떻게 풀지가 중요해. 서로 이야기해 보자.','calm'],['급식을 남길 때','한 입씩만 더 먹어 보자. 점심을 잘 먹어야 오후 수업도 힘이 나.','eat'],['교실을 어지를 때','자기 자리는 자기가 정리하는 거야. 5분만 같이 치우자.','clean']]},
+  {n:'진로·마음',items:[['시험을 망쳤을 때','점수는 결과일 뿐이야. 어디서 틀렸는지 보면 다음엔 오를 거야.','mood'],['꿈이 없다고 할 때','지금 꿈이 없어도 괜찮아. 좋아하는 걸 하나씩 찾아 가면 돼.','mood'],['자신감이 없을 때','선생님은 너를 믿어. 손 들고 한 번만 말해 보자.','mood']]}]},
+ {id:'sunbae',name:'선배',tag:'후배에게',desc:'먼저 겪어 본 현실 조언, 선배',g:'m',pitch:.92,rate:1.06,c:'#a5d8ff',av:{t:'sunbae',hair:'#1f1a17',shirt:'#495057'},
+  comfort:['야, 나도 그때 똑같았어. 너 지금 잘하고 있는 거야.','힘들면 연락해. 밥은 내가 살게.','남들 속도 신경 쓰지 마. 너는 너대로 가면 돼.','오늘 하루 버틴 것만으로도 충분해.'],
+  groups:[
+  {n:'학교생활',items:[['과제를 미룰 때','야, 마감 전날 밤샘은 1학년 때나 하는 거다. 오늘 반만 해 놔.','start'],['수업을 빠지려 할 때','출석은 기본 점수야. 아무리 피곤해도 일단 가서 앉아 있어.','focus'],['동아리만 할 때','노는 것도 좋은데 학점은 나중에 못 바꾼다. 균형 잡아.','focus'],['시험 공부를 안 할 때','족보만 믿지 마. 결국 본인이 이해한 만큼 나와.','focus']]},
+  {n:'진로·생활',items:[['진로를 고민할 때','고민만 하면 답 안 나와. 인턴이든 뭐든 일단 해 봐야 알아.','start'],['돈을 막 쓸 때','월세 내고 나면 남는 게 없다? 가계부 앱부터 깔아.','money'],['술자리가 잦을 때','술자리 다 갈 필요 없어. 진짜 중요한 사람만 챙겨.','health'],['연애 때문에 힘들 때','지나고 보면 다 추억이다. 오늘은 맛있는 거 먹고 자.','mood']]},
+  {n:'사회생활',items:[['첫 출근 전날','처음엔 다 몰라. 모르는 건 바로 물어보는 게 제일 일 잘하는 거야.','report'],['실수했을 때','실수는 숨기면 커지고 말하면 작아진다. 바로 보고해.','report'],['인사를 안 할 때','인사만 잘해도 반은 먹고 들어간다.','talk']]}]},
+ {id:'dongi',name:'직장동기',tag:'동기에게',desc:'같이 버티는 친구 같은 동기',g:'f',pitch:1.12,rate:1.1,c:'#ffec99',av:{t:'dongi',hair:'#4a2f22',shirt:'#1098ad'},
+  comfort:['오늘도 고생했다, 동기야. 우리 진짜 잘 버티고 있어.','힘들면 메신저로 한 줄만 보내. 바로 커피 들고 간다.','너 없었으면 나 이 회사 못 다녔어. 진짜로.','오늘은 일 생각 끄고 푹 자. 내일 아침에 커피 쏠게.'],
+  groups:[
+  {n:'업무',items:[['메일 답장을 미룰 때','야, 그 메일 아직 안 보냈지? 세 줄이면 돼. 지금 보내.','start'],['야근이 습관일 때','또 야근이야? 오늘은 칼퇴하고 같이 저녁 먹자.','mood'],['회의 준비를 안 했을 때','회의 10분 전인데 자료 봤어? 결론만이라도 정리해 둬.','report'],['일을 혼자 떠안을 때','그거 다 네가 해야 하는 거 아니야. 거절하는 것도 능력이다.','calm']]},
+  {n:'회사 생활',items:[['점심을 거를 때','점심 또 편의점 김밥이야? 나가서 제대로 먹자.','eat'],['커피만 마실 때','오늘 커피 몇 잔째야? 물도 좀 마셔.','eat'],['하루 종일 앉아 있을 때','한 시간째 그대로네. 같이 탕비실까지 걷자.','move'],['월급날 쇼핑할 때','월급 들어왔다고 바로 지르지 마. 다음 주에 카드값 나온다.','money']]},
+  {n:'마음',items:[['상사한테 혼났을 때','괜찮아. 일이 혼난 거지 네가 혼난 거 아니야. 퇴근하고 맛있는 거 먹자.','mood'],['퇴사하고 싶을 때','충동 퇴사는 금지. 일단 이력서부터 업데이트해 두자.','calm'],['남과 비교될 때','쟤 승진했다고 조급해하지 마. 우리 속도대로 가자.','mood']]}]},
+ {id:'boss',name:'직장상사',tag:'팀원에게',desc:'깐깐하지만 팀원을 챙기는 상사',g:'m',pitch:.8,rate:.98,c:'#dee2e6',av:{t:'boss',hair:'#343a40',shirt:'#1c2a4a'},
+  comfort:['이번 프로젝트, 정말 고생 많았어요. 다 알고 있어요.','실수는 제가 책임질 테니 너무 걱정하지 마요.','당신 같은 팀원이 있어서 든든해요.','오늘은 일 생각 하지 말고 푹 쉬어요. 그게 업무 지시예요.'],
+  groups:[
+  {n:'업무',items:[['보고가 늦을 때','결과보다 중간보고가 먼저예요. 막히면 바로 말해 주세요.','report'],['결론 없이 보고할 때','그래서 결론이 뭐죠? 첫 문장에 결론부터 말해 봅시다.','report'],['마감을 넘길 때','마감은 약속이에요. 늦어질 것 같으면 하루 전에는 알려 주세요.','focus'],['실수가 반복될 때','같은 실수가 두 번이면 습관이에요. 체크리스트를 만들어 봅시다.','report'],['회의에서 말을 안 할 때','회의에 왔으면 의견 하나는 내고 가요. 틀려도 괜찮아요.','report']]},
+  {n:'태도',items:[['지각할 때','5분 지각도 지각이에요. 내일부터 10분만 일찍 나와요.','wake'],['메신저 답이 늦을 때','바쁜 건 알지만 확인했다는 답이라도 먼저 주세요.','talk'],['자리를 자주 비울 때','자리 비울 땐 어디 가는지 팀에 한 줄 남겨 주세요.','talk']]},
+  {n:'성장·마음',items:[['자기계발을 안 할 때','지금 하는 일만 하면 3년 뒤에도 같은 자리예요. 하루 30분은 공부해요.','focus'],['무리할 때','열심히 하는 거 알아요. 그래도 아프면 소용없어요. 오늘은 일찍 들어가요.','mood'],['기가 죽어 있을 때','처음부터 잘하는 사람 없어요. 지금 충분히 잘 크고 있어요.','mood']]}]}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('jansori:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('jansori:'+k,JSON.stringify(v))}catch(e){}}};
+const fresh=store.get('p',null)==null;
+const S={p:store.get('p','mom'),g:fresh?2:0,i:0,lg:fresh?2:0,comfort:false,ci:0,name:store.get('name','지우'),hon:store.get('hon',''),speed:1,pv:store.get('pv',{}),custom:store.get('custom',{}),solK:null,tts:!!store.get('tts',false)};
+const V={urls:{},ok:true,audio:null};
+let CT=null;
+const CV=[['buttery','부드러운'],['airy','가벼운'],['glassy','맑은'],['rounded','둥근']];
+const SAMPLE='안녕, 나는 이런 목소리야. 오늘도 잔소리 들을 준비 됐지?';
+const pvOf=p=>Object.assign({voice:'',pitch:p.pitch,rate:p.rate},S.pv[p.id]||{});
+function setPV(o){S.pv[S.p]=Object.assign(pvOf(per()),o);store.set('pv',S.pv)}
+const CAT=[{id:'fam',n:'가족',ids:['mom','dad','grandma','grandpa','son','daughter','wife','husband','relative']},{id:'sch',n:'학교',ids:['teacher','sunbae']},{id:'work',n:'직장',ids:['dongi','boss']},{id:'love',n:'친구·연인',ids:['friend','lover']}];
+const catOf=id=>(CAT.find(c=>c.ids.includes(id))||CAT[0]).id;
+S.cat=store.get('cat',null)||catOf(S.p);
+const vkey=()=>S.p+'|'+cur().t;
+const T={};
+const A={ctx:null,iv:null,wait:null,target:null,on:false,st:0};
+
+const per=()=>P.find(x=>x.id===S.p)||P[0];
+const mine=()=>S.custom[S.p]||[];
+const groups=()=>{const p=per(),c=mine();return c.length?[...p.groups,{n:'내가 추가',items:c,mine:true}]:p.groups};
+const cur=()=>{const p=per();if(S.comfort)return{s:'마음이 힘들 때',t:p.comfort[S.ci%p.comfort.length],k:'mood',gn:'위로 모드'};const gs=groups(),g=gs[S.g]||gs[0],it=g.items[S.i]||g.items[0];return{s:it[0],t:it[1],k:K[it[2]]?it[2]:'mood',gn:g.n}};
+const fill=t=>{let s=t.replaceAll('{n}',S.name.trim()||'우리 아이');if(per().hon&&S.hon)s=S.hon+', '+s;return s};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+/* avatars */
+const SK='#ffd9bd';
+function avatar(p){const a=p.av,h=a.hair;let back='',top='',ex='',ck='<circle cx="35" cy="63" r="4" fill="#ff8fa3" opacity=".55"/><circle cx="65" cy="63" r="4" fill="#ff8fa3" opacity=".55"/>';
+ const round=`<path d="M23 54Q22 24 50 24Q78 24 77 54Q74 36 50 35Q30 35 23 54Z" fill="${h}"/>`;
+ const short=`<path d="M25 47Q26 24 50 24Q74 24 75 47Q68 33 50 33Q32 33 25 47Z" fill="${h}"/>`;
+ if(a.t==='mom'){back=`<circle cx="50" cy="21" r="11" fill="${h}"/>`;top=round}
+ if(a.t==='dad'){top=short;ck='';ex='<g fill="none" stroke="#2a1a10" stroke-width="2"><circle cx="40" cy="55" r="7"/><circle cx="60" cy="55" r="7"/><path d="M47 55h6"/></g>'}
+ if(a.t==='son'){top=`<path d="M24 50Q24 24 50 23Q76 24 76 50L70 40L64 46L58 38L52 45L46 37L40 45L34 39L28 47Z" fill="${h}"/>`}
+ if(a.t==='daughter'){back=`<circle cx="21" cy="58" r="11" fill="${h}"/><circle cx="79" cy="58" r="11" fill="${h}"/>`;top=round}
+ if(a.t==='wife'){back=`<path d="M22 52Q20 24 50 22Q80 24 78 52L80 88Q50 96 20 88Z" fill="${h}"/>`;top=`<path d="M24 52Q24 25 50 25Q76 25 76 52Q66 34 46 36Q34 40 24 52Z" fill="${h}"/>`}
+ if(a.t==='grandma'){back=`<circle cx="50" cy="22" r="12" fill="${h}"/>`;top=round;ex='<g fill="none" stroke="#6b4a2b" stroke-width="2"><circle cx="40" cy="55" r="7"/><circle cx="60" cy="55" r="7"/><path d="M47 55h6"/></g><path d="M38 47q3-2 6 0M56 47q3-2 6 0" stroke="#b9aea4" stroke-width="1.5" fill="none"/>'}
+ if(a.t==='aunt'){top=[[28,40],[36,30],[47,26],[58,27],[67,32],[73,42],[25,50],[76,51]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${h}"/>`).join('')}
+ if(a.t==='me'){back=`<path d="M22 52Q20 24 50 22Q80 24 78 52L79 74Q72 78 66 74L34 74Q28 78 21 74Z" fill="${h}"/>`;top=`<path d="M24 52Q24 25 50 25Q76 25 76 52Q70 40 58 37Q44 42 24 52Z" fill="${h}"/>`}
+ if(a.t==='grandpa'){top=`<path d="M24 60Q19 42 31 35Q28 47 31 58Z" fill="${h}"/><path d="M76 60Q81 42 69 35Q72 47 69 58Z" fill="${h}"/>`;ck='';ex=`<g fill="none" stroke="#3b3b3b" stroke-width="2"><circle cx="40" cy="55" r="7"/><circle cx="60" cy="55" r="7"/><path d="M47 55h6"/></g><path d="M39 64Q50 58 61 64Q50 67 39 64Z" fill="${h}"/>`}
+ if(a.t==='teacher'){back=`<path d="M22 52Q20 24 50 22Q80 24 78 52L79 72Q72 76 66 72L34 72Q28 76 21 72Z" fill="${h}"/>`;top=round;ex='<g fill="none" stroke="#2a1a10" stroke-width="2"><rect x="33" y="50" width="14" height="10" rx="3"/><rect x="53" y="50" width="14" height="10" rx="3"/><path d="M47 55h6"/></g><path d="M42 80L50 88L58 80" fill="#fff"/>'}
+ if(a.t==='sunbae'){top=`<path d="M24 50Q22 22 52 22Q78 24 76 50Q72 36 60 34Q56 40 48 36Q36 38 24 50Z" fill="${h}"/>`;ck='';ex='<path d="M45 84v12M55 84v12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'}
+ if(a.t==='dongi'){back=`<circle cx="77" cy="38" r="10" fill="${h}"/><path d="M80 44Q90 60 82 74" stroke="${h}" stroke-width="9" fill="none" stroke-linecap="round"/>`;top=round;ex='<path d="M40 81L50 97L60 81" stroke="#fff" fill="none" stroke-width="2"/><rect x="46" y="92" width="8" height="8" rx="1" fill="#fff"/>'}
+ if(a.t==='boss'){top=`<path d="M25 48Q26 23 52 23Q77 25 75 48Q66 30 44 34Q32 38 25 48Z" fill="${h}"/><path d="M25 48Q24 40 28 36L29 50Z M75 48Q76 40 72 36L71 50Z" fill="#adb5bd"/>`;ck='';ex='<path d="M42 80L50 86L58 80L56 100H44Z" fill="#fff"/><path d="M48 84h4l-1 3 2 11h-6l2-11z" fill="#c92a2a"/>'}
+ if(a.t==='friend'){top=`<path d="M24 52Q24 36 34 34L66 34Q76 36 76 52Q70 42 50 42Q30 42 24 52Z" fill="${h}"/><path d="M24 44Q26 20 50 20Q74 20 76 44Z" fill="${a.cap}"/><path d="M50 40H86Q84 48 72 48H50Z" fill="${a.cap}"/><circle cx="50" cy="21" r="2.5" fill="#fff"/>`}
+ if(a.t==='lover'){back=`<path d="M22 52Q20 24 50 22Q80 24 78 52L80 80Q72 84 66 78L34 78Q28 84 20 80Z" fill="${h}"/>`;top=round;ex='<path d="M50 95l-6-6a3.6 3.6 0 0 1 6-4.4a3.6 3.6 0 0 1 6 4.4z" fill="#fff"/><path d="M70 36l-3-3a1.8 1.8 0 0 1 3-2.2a1.8 1.8 0 0 1 3 2.2z" fill="#ff6b6b"/>'}
+ if(a.t==='husband'){top=`<path d="M25 48Q26 23 52 23Q77 25 75 48Q66 30 44 34Q32 38 25 48Z" fill="${h}"/>`;ck='';ex=`<path d="M30 62Q32 81 50 81Q68 81 70 62Q64 75 50 75Q36 75 30 62Z" fill="${h}" opacity=".45"/>`}
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${p.c}"/>${back}<path d="M14 100Q18 80 50 80Q82 80 86 100Z" fill="${a.shirt}"/><rect x="44" y="72" width="12" height="12" fill="${SK}"/><circle cx="50" cy="54" r="26" fill="${SK}"/>${top}<circle cx="41" cy="55" r="3" fill="#2a1a10"/><circle cx="59" cy="55" r="3" fill="#2a1a10"/>${ck}<ellipse class="mouth" cx="50" cy="67" rx="6" ry="2.6" fill="#a23a2a"/>${ex}</svg>`}
+
+/* speech */
+let voices=[];
+const hasTTS='speechSynthesis' in window;
+const MALE=/injoon|minsu|hyunsu|bongjin|gookmin|jihun|male|남자|남성/i;
+function pickV(g,name){if(name){const v=voices.find(v=>v.name===name);if(v)return v}const ko=voices.filter(v=>/^ko/i.test(v.lang));if(!ko.length)return null;const m=ko.filter(v=>MALE.test(v.name)),f=ko.filter(v=>!MALE.test(v.name));return g==='m'?(m[0]||ko[0]):(f[0]||ko[0])}
+function speak(text,o={}){stopAudio();const p=per(),pv=pvOf(p),vn=o.voice!==undefined?o.voice:pv.voice;
+ if(vn&&vn.startsWith('claude:')){if(CT&&!o.noClaude){if(hasTTS)speechSynthesis.cancel();$('#snote').textContent='';CT.speak(text,{voice:vn.slice(7),rate:Math.max(.7,Math.min(1.5,pv.rate*(o.rate||1))),language:'ko'}).catch(e=>{const c=e&&e.code;if(c==='stopped')return;if(c==='not_granted'){CT=null;refreshVoiceUI();$('#snote').textContent='Claude 목소리가 꺼져 있어요. 목소리 설정에서 기기 목소리를 골라 주세요.';return}if(c==='rate_limited'){$('#snote').textContent='Claude 목소리를 잠깐 너무 많이 썼어요. 조금 뒤에 다시 해 보세요.';return}browserSpeak(text,o,p,pv,'')});return}browserSpeak(text,o,p,pv,'');return}
+ browserSpeak(text,o,p,pv,vn)}
+function browserSpeak(text,o,p,pv,vn){if(!hasTTS)return;if(CT&&CT.active())CT.stop().catch(()=>{});const card=$('#speech');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';const v=pickV(p.g,vn);if(v)u.voice=v;u.pitch=Math.min(2,pv.pitch*(o.pitch||1));u.rate=Math.min(2,pv.rate*(o.rate||1));u.volume=o.vol??1;V.started=false;$('#snote').textContent='';u.onstart=()=>{V.started=true;card.classList.add('talking');$('#snote').textContent=''};u.onend=()=>card.classList.remove('talking');u.onerror=e=>{card.classList.remove('talking');if(e.error&&e.error!=='interrupted'&&e.error!=='canceled')$('#snote').textContent=SERR[e.error]||('음성 읽기 오류가 났어요 ('+e.error+'). 아래 소리 테스트를 눌러 보세요.')};V.u=u;speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume();clearTimeout(V.wd);V.wd=setTimeout(()=>{if(!V.started&&V.u===u)$('#snote').textContent='소리가 안 들리나요? 아래 소리 테스트를 눌러 원인을 확인해 보세요.'},3000)}
+const SERR={'not-allowed':'브라우저가 소리 재생을 막았어요. 화면을 한 번 누른 뒤 다시 듣기를 눌러 주세요.','audio-busy':'다른 앱이 소리를 쓰고 있어요. 음악이나 통화를 끄고 다시 해 보세요.','audio-hardware':'스피커를 찾지 못했어요. 이어폰 연결을 확인해 주세요.','synthesis-unavailable':'이 기기에는 음성 읽기 엔진이 없어요.','synthesis-failed':'음성 읽기 엔진이 실패했어요. 목소리를 자동으로 바꿔 보세요.','language-unavailable':'이 기기에 한국어 음성이 없어요. 기기 설정에서 한국어 음성을 추가해 주세요.','voice-unavailable':'고른 목소리를 쓸 수 없어요. 목소리를 자동으로 바꿔 보세요.','network':'온라인 음성이 인터넷 문제로 실패했어요.'};
+function soundTest(){const c=ac();try{chime()}catch(e){}const ko=voices.filter(v=>/^ko/i.test(v.lang)).length;const d=$('#diag');d.hidden=false;
+ const row=(k,v,ok)=>`<li><b>${k}</b> <span class="${ok?'good':'bad'}">${v}</span></li>`;
+ const base=()=>row('효과음 (알람 소리)',c?(c.state==='running'?'재생했어요. 띵동 소리가 났나요?':'막혀 있어요 ('+c.state+')'):'이 브라우저는 지원하지 않아요',c&&c.state==='running')+(CT?row('Claude 목소리','쓸 수 있어요 (목소리 설정에서 고르기)',true):'')+row('기계 목소리',!hasTTS?'이 브라우저는 지원하지 않아요':voices.length===0?'목소리 목록이 비어 있어요':`지원해요 · 한국어 목소리 ${ko}개`,hasTTS&&ko>0);
+ const tips='<p class="small"><b>그래도 안 들리면 확인해 보세요</b></p><ol class="small"><li>휴대폰의 <b>미디어 볼륨</b>을 올려 주세요. 벨소리 볼륨과 따로예요.</li><li>아이폰은 옆면 <b>무음 스위치</b>를 꺼 주세요. 무음이면 기계 목소리와 알람이 안 날 수 있어요.</li><li>블루투스 이어폰이나 스피커로 소리가 가고 있지 않은지 확인해 주세요.</li>'+(NATIVE?'<li>휴대폰 설정의 <b>텍스트 음성 변환(TTS)</b>에서 기본 엔진과 한국어 음성이 설치돼 있는지 확인해 주세요.</li>':'')+'<li><b>카카오톡이나 인스타그램에서 링크를 열었다면</b> 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 Chrome이나 Safari에서 열어 보세요. 앱 안 브라우저에서는 소리가 안 나는 경우가 있어요.</li><li>한국어 목소리가 0개라면 기기 설정의 <b>텍스트 음성 변환(TTS)</b>에서 한국어를 추가해 주세요.</li><li>그래도 안 되면 <b>내 목소리</b>로 녹음 파일을 올려 보세요. 녹음 파일은 대부분의 기기에서 재생돼요.</li></ol>';
+ d.innerHTML='<ul class="dl">'+base()+row('목소리 재생','확인하는 중...',true)+'</ul>'+tips;
+ speak('소리 테스트예요. 잘 들리나요?');
+ setTimeout(()=>{d.querySelector('.dl').innerHTML=base()+row('목소리 재생',!hasTTS?'재생할 수 없어요':V.started?'시작됐어요. 목소리가 들렸나요?':'시작되지 않았어요',V.started)},3000)}
+function stopAudio(){if(V.audio){V.audio.pause()}}
+function playUrl(url){if(hasTTS)speechSynthesis.cancel();if(CT&&CT.active())CT.stop().catch(()=>{});const card=$('#speech');if(!V.audio){V.audio=new Audio();V.audio.onplay=()=>card.classList.add('talking');V.audio.onended=V.audio.onpause=V.audio.onerror=()=>card.classList.remove('talking')}V.audio.pause();V.audio.src=url;V.audio.playbackRate=S.speed;return V.audio.play()}
+function hush(){stopAudio();if(CT&&CT.active())CT.stop().catch(()=>{});if(hasTTS)speechSynthesis.cancel();$('#speech').classList.remove('talking')}
+const playCur=()=>{const u=V.urls[vkey()],o=S.comfort?{rate:.86,pitch:.96}:{};if(u&&!S.tts)playUrl(u).catch(()=>{$('#myvS').textContent='이 녹음 파일은 이 브라우저에서 재생되지 않아요. mp3나 m4a로 다시 올려 주세요.';speak(fill(cur().t),o)});else speak(fill(cur().t),o)};
+function refreshVoiceUI(){const p=per(),pv=pvOf(p),ko=voices.filter(v=>/^ko/i.test(v.lang)),isC=pv.voice.startsWith('claude:');
+ $('#vpT').textContent=p.name+' 목소리';
+ const known=!pv.voice||(isC?!!CT:ko.some(v=>v.name===pv.voice));
+ $('#pvVoice').innerHTML=`<option value="">자동 (${p.g==='m'?'남자':'여자'} 목소리 먼저)</option>${CT?`<optgroup label="Claude 목소리">${CV.map(([id,n])=>`<option value="claude:${id}">Claude · ${n} 목소리</option>`).join('')}</optgroup>`:''}${ko.length?`<optgroup label="이 기기의 한국어 목소리">${ko.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('')}</optgroup>`:''}`;
+ $('#pvVoice').value=known?pv.voice:'';
+ $('#pvPitch').value=pv.pitch;$('#pvRate').value=pv.rate;$('#pvPitchV').textContent=(+pv.pitch).toFixed(2);$('#pvRateV').textContent=(+pv.rate).toFixed(2)+'배';
+ $('#pvPitch').disabled=isC&&!!CT;
+ $('#pvNote').textContent=!known?'저장해 둔 목소리를 이 기기에서 찾을 수 없어서 자동으로 골라요.':isC&&CT?'Claude 목소리는 높낮이를 바꿀 수 없고, 빠르기는 0.7~1.5배 사이에서만 바뀌어요. PC의 Chrome이나 Edge에서만 나와요.':!hasTTS?'이 화면에서는 기기 목소리를 쓸 수 없어요.':ko.length?`이 기기에서 한국어 목소리 ${ko.length}개를 쓸 수 있어요.`:'이 기기에는 한국어 목소리가 없어요. 기기 설정에서 추가해 주세요.';
+ const items=[...(CT?CV.map(([id,n])=>({v:'claude:'+id,n:'Claude · '+n+' 목소리',d:'Claude 목소리'})):[]),...ko.map(v=>({v:v.name,n:v.name,d:v.localService?'기기에 설치됨':'온라인 목소리'}))];
+ $('#vcount').textContent='('+items.length+'개)';
+ $('#vlist').innerHTML=items.length?items.map(x=>`<li aria-current="${x.v===pv.voice}"><div><b>${esc(x.n)}</b><span>${esc(x.d)}</span></div><div class="row"><button class="btn sm" data-vtry="${esc(x.v)}">▶ 들어 보기</button><button class="btn sm${x.v===pv.voice?' pri':''}" data-vuse="${esc(x.v)}">${x.v===pv.voice?'쓰는 중':'이 목소리로'}</button></div></li>`).join(''):'<li><span>쓸 수 있는 한국어 목소리가 없어요.</span></li>'}
+function loadV(){if(!hasTTS){$('#vnote').textContent='이 브라우저에서는 기계 목소리를 쓸 수 없어서 글자로 보여 드려요. Chrome이나 Safari로 열어 보세요. 내 목소리 녹음은 들을 수 있어요.';return}voices=speechSynthesis.getVoices();const ko=voices.filter(v=>/^ko/i.test(v.lang));refreshVoiceUI();$('#vnote').textContent=voices.length&&!ko.length?'이 기기에 한국어 음성이 없어서 발음이 어색할 수 있어요. 기기 설정에서 한국어 음성을 추가해 보세요.':''}
+
+/* my voice: IndexedDB */
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('jansori-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function vTx(mode,fn){return idb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('v',mode),st=tx.objectStore('v');const out=fn(st);tx.oncomplete=()=>res(out&&out.result);tx.onerror=()=>rej(tx.error)}))}
+function vLoad(){return idb().then(db=>new Promise(res=>{const st=db.transaction('v').objectStore('v'),r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(c){V.urls[c.key]=URL.createObjectURL(c.value);c.continue()}else res()};r.onerror=()=>res()}))}
+function vSave(key,file){if(!/^audio\//.test(file.type)&&!/\.(m4a|mp3|wav|aac|ogg|webm|caf|amr|3gp)$/i.test(file.name))return Promise.reject(new Error('type'));if(file.size>15*1024*1024)return Promise.reject(new Error('size'));return vTx('readwrite',st=>st.put(file,key)).then(()=>{if(V.urls[key])URL.revokeObjectURL(V.urls[key]);V.urls[key]=URL.createObjectURL(file)})}
+function vDel(key){return vTx('readwrite',st=>st.delete(key)).then(()=>{if(V.urls[key])URL.revokeObjectURL(V.urls[key]);delete V.urls[key]})}
+const vErr=e=>e&&e.message==='type'?'오디오 파일만 올릴 수 있어요. (mp3, m4a, wav 등)':e&&e.message==='size'?'파일이 너무 커요. 15MB 이하로 올려 주세요.':'이 브라우저에서는 녹음을 저장할 수 없어요. 개인정보 보호 모드라면 일반 창에서 열어 주세요.';
+const R={rec:null,key:null,t0:0,iv:null,chunks:[]};
+const micOK=()=>{if(V.micBlocked||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))return false;const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature('microphone'))return false}catch(e){}return true};
+const recTime=()=>{const s=Math.floor((Date.now()-R.t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function afterSave(key){renderMyV();renderList();renderStudio();if(V.urls[key])playUrl(V.urls[key]).catch(()=>{})}
+function micFail(){V.micBlocked=true;renderMyV();renderStudio();const m='마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용하거나, 녹음 앱으로 녹음한 뒤 파일 올리기로 넣어 주세요.';$('#snote').textContent=m;const sm=$('#stMsg');if(sm)sm.textContent=m}
+function startRec(key){hush();let pr;try{pr=navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micFail();return}pr.then(st=>{const mr=new MediaRecorder(st);R.rec=mr;R.key=key;R.chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(R.iv);const type=mr.mimeType||'audio/webm',k=R.key;const f=new File([new Blob(R.chunks,{type})],'rec.'+(/mp4|aac/.test(type)?'m4a':'webm'),{type:type.split(';')[0]});R.rec=null;R.key=null;vSave(k,f).then(()=>afterSave(k),e=>{renderMyV();renderStudio();$('#snote').textContent=vErr(e)})};mr.start();R.t0=Date.now();R.iv=setInterval(()=>{document.querySelectorAll('.rt').forEach(x=>x.textContent=recTime());if(Date.now()-R.t0>30000)stopRec()},250);renderMyV();renderStudio()}).catch(micFail)}
+function stopRec(){if(R.rec&&R.rec.state!=='inactive')R.rec.stop()}
+const recButton=key=>!micOK()?'':R.rec&&R.key===key?'<button class="btn sm pri" data-recstop="1">■ 멈춤 <span class="rt">0:00</span></button>':`<button class="btn sm" data-rec="${esc(key)}">● 녹음</button>`;
+const HOWTO='<div class="howto"><b>이렇게 녹음해요</b><ol class="small"><li>휴대폰 녹음 앱을 열어요. 아이폰은 음성 메모, 안드로이드는 녹음기 앱이에요.</li><li>아래 문장을 보면서 한 문장에 파일 하나씩 녹음해요.</li><li>아이폰은 녹음을 누르고 공유 → 파일에 저장을 해 두세요.</li><li>여기서 그 문장의 파일 올리기를 누르고 녹음 파일을 골라요. 안드로이드는 이때 녹음기를 바로 고를 수 있는 경우가 많아요.</li></ol><p class="small">지금 브라우저에서는 마이크를 쓸 수 없어요. 브라우저 설정에서 이 사이트의 마이크를 허용하면 바로 녹음할 수 있어요. 카카오톡 같은 앱 안 브라우저라면 Chrome이나 Safari로 열어 주세요.</p></div>';
+function renderStudio(){const el=$('#studio');if(!el||el.hidden)return;const p=per();const gs=[...groups(),{n:'위로 한마디',items:p.comfort.map(t=>['마음이 힘들 때',t])}];const all=gs.flatMap(g=>g.items);const done=all.filter(it=>V.urls[p.id+'|'+it[1]]).length;if(!(S.sg<gs.length))S.sg=0;const sg=S.sg;
+ el.innerHTML=`<div class="sth"><h2>${esc(p.name)} 녹음 스튜디오</h2><button class="btn sm" id="studioClose">닫기</button></div><p class="small">녹음 ${done} / ${all.length}개. 문장을 보면서 녹음하고 바로 넣을 수 있어요. 녹음은 이 기기에만 저장돼요.</p><div class="meter"><i style="width:${all.length?Math.round(done/all.length*100):0}%"></i></div>${micOK()?'':HOWTO}<p class="note warnn" id="stMsg"></p><div class="tabs">${gs.map((g,ix)=>`<button class="chip" data-sg="${ix}" aria-pressed="${ix===sg}">${esc(g.n)} ${g.items.filter(it=>V.urls[p.id+'|'+it[1]]).length}/${g.items.length}</button>`).join('')}</div>${[gs[sg]].map(g=>`<ul class="sl">${g.items.map(it=>{const key=p.id+'|'+it[1],has=!!V.urls[key];return `<li><div><b>${esc(it[0])}</b><span>${esc(fill(it[1]))}</span></div><div class="row">${has?`<button class="btn sm" data-pl="${esc(key)}" aria-label="녹음 듣기">▶ 듣기</button>`:''}${recButton(key)}<button class="btn sm${has?'':' pri'}" data-up="${esc(key)}">${has?'파일 바꾸기':'파일 올리기'}</button>${has?'<span class="good small">녹음됨</span>':''}</div></li>`}).join('')}</ul>`).join('')}`}
+function renderMyV(){const has=!!V.urls[vkey()],p=per();$('#myvS').textContent=!V.ok?'이 브라우저에서는 내 목소리를 저장할 수 없어요.':has?(S.tts?'내 목소리가 있지만 지금은 기계 목소리로 읽어요':'이 잔소리는 내 목소리로 나와요'):`이 잔소리를 내 목소리로 녹음해 보세요 (${p.name} 역할)`;$('#myvL').textContent=has?'다시 올리기':'내 목소리 올리기';const d=$('#myvDel');d.hidden=!has;d.textContent='내 목소리 삭제';delete d.dataset.sure;$('#useTTS').checked=S.tts;$('#useTTS').parentElement.hidden=!has;const rb=$('#recBtn');rb.hidden=!micOK();rb.innerHTML=R.rec&&R.key===vkey()?'■ 멈춤 <span class="rt">0:00</span>':'● 바로 녹음'}
+
+/* audio */
+function ac(){try{if(!A.ctx)A.ctx=new(window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume()}catch(e){}return A.ctx}
+function tone(f,d,type,g,w=0,f2){const c=A.ctx;if(!c)return;const t=c.currentTime+w,o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(0.0001,t);gn.gain.linearRampToValueAtTime(g,t+.02);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(gn).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const chime=()=>{ac();tone(784,.5,'sine',.2);tone(988,.5,'sine',.2,.2);tone(1319,.9,'sine',.18,.4)};
+
+/* alarm */
+const PAT={1:()=>{tone(523,.9,'sine',.18);tone(659,.9,'sine',.16,.25);tone(784,1.2,'sine',.14,.5)},2:()=>{for(let j=0;j<4;j++)tone(988,.1,'square',.12,j*.16)},3:()=>{tone(650,.5,'sawtooth',.22,0,1250);tone(1250,.5,'sawtooth',.22,.5,650)}};
+const GAP={1:3500,2:1300,3:1000};
+const SNAME={1:'1단계 · 부드러운 차임',2:'2단계 · 삐삐 소리와 잔소리',3:'3단계 · 사이렌! 이제 진짜 일어나!'};
+function wakeRaw(){for(const g of per().groups)for(const it of g.items)if(it[2]==='wake')return it[1];return '일어나! 벌써 시간 됐어. 지금 안 일어나면 하루 종일 쫓긴다.'}
+const wakeLine=()=>fill(wakeRaw());
+function sayAlarm(st){const u=A.key&&V.urls[A.key];if(u&&!S.tts)playUrl(u).catch(()=>speak(A.line,{rate:1.1,noClaude:true}));else speak(A.line,{rate:st===3?1.25:1.1,noClaude:true})}
+function ring(){ac();if(A.on)return;A.on=true;A.st=0;A.start=Date.now();A.next=0;A.say=Date.now()+20000;if(!A.line){A.line=wakeLine();A.key=S.p+'|'+wakeRaw()}A.a=12+Math.floor(Math.random()*38);A.b=12+Math.floor(Math.random()*38);$('#qQ').textContent=`${A.a} + ${A.b} = ?`;$('#qIn').value='';$('#qMsg').textContent='계산 문제를 풀어야 꺼져요. 머리부터 깨우자!';$('#rText').textContent=A.line;$('#ring').hidden=false;setTimeout(()=>$('#qIn').focus(),100);
+ A.iv=setInterval(()=>{const now=Date.now(),s=(now-A.start)/1000,st=s<20?1:s<40?2:3;if(st!==A.st){A.st=st;$('#ring').dataset.s=st;$('#rStage').textContent=SNAME[st]}if(now>=A.next){PAT[st]();A.next=now+GAP[st]}if(st>1&&now>=A.say){sayAlarm(st);A.say=now+(st===3?6000:9000)}},250)}
+function stopRing(){if(LN)nCancelWake();clearInterval(A.iv);A.on=false;if(!A.target)wake(false);A.st=0;A.line=null;A.key=null;$('#ring').hidden=true;hush()}
+function aText(){if(LN)return (A.target?`${fmtHM(A.target)}에 깨워 줄게요. 앱을 닫거나 화면이 꺼져도 알림으로 울리고, 1분마다 3단계까지 세져요.`:'앱을 닫아도 정한 시각에 알림으로 깨워 줘요.')+(A.nnote?' '+A.nnote:'');return A.target?`${fmtHM(A.target)}에 깨워 줄게요. ${A.lock?'화면이 꺼지지 않게 해 뒀어요. 충전기에 꽂아 두세요.':'이 화면을 켜 둔 채로 두세요.'}`:'알람은 이 화면이 열려 있어야 울려요. 쓰는 동안 화면 자동 꺼짐을 잠시 꺼 두세요.'}
+const fmtHM=t=>String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+function pill(){const b=$('#aPill');if(A.target){const m=Math.max(0,Math.round((A.target-Date.now())/60000));b.hidden=false;b.textContent=`알람 ${fmtHM(A.target)} (${Math.floor(m/60)}시간 ${m%60}분 뒤) · 취소`}else b.hidden=true;const st=$('#aStat');if(st)st.textContent=aText();const set=$('#aSet');if(set)set.textContent=A.target?'예약 취소':'이 시각에 깨워 줘'}
+function wake(on){try{if(on&&!A.lock&&navigator.wakeLock){navigator.wakeLock.request('screen').then(l=>{A.lock=l;l.addEventListener('release',()=>{A.lock=null;pill()});pill()}).catch(()=>{})}else if(!on&&A.lock){A.lock.release().catch(()=>{});A.lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(A.target||A.on))wake(true)});
+function reached(){clearInterval(A.wait);A.wait=null;A.target=null;pill();ring()}
+const WAKE=[9001,9002,9003];
+async function nPerm(){try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted'){A.nnote='알림이 꺼져 있어서 앱을 닫으면 알람이 안 울려요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.';pill();return false}if(LN.checkExactNotificationSetting){const e=await LN.checkExactNotificationSetting();if(e&&e.exact_alarm&&e.exact_alarm!=='granted'){A.nnote='정확한 시각에 울리도록 다음 화면에서 알람 허용을 켜 주세요.';pill();if(LN.changeExactNotificationSetting)await LN.changeExactNotificationSetting().catch(()=>{})}}A.nnote='';return true}catch(e){return false}}
+async function nScheduleWake(t){if(!await nPerm())return;const p=per(),ex={kind:'wake',line:A.line,key:A.key||''};const tt=[p.name+'의 기상 잔소리','2단계 · 아직도 안 일어났어?','3단계 · 사이렌! 진짜 일어나!'];try{await LN.schedule({notifications:WAKE.map((id,i)=>({id,title:tt[i],body:A.line,schedule:{at:new Date(t.getTime()+i*60000),allowWhileIdle:true},channelId:'wake'+(i+1),sound:'wake'+(i+1)+'.wav',extra:ex}))})}catch(e){A.nnote='알림 예약에 실패했어요. 앱을 켜 둔 채로 두세요.'}pill()}
+function nCancelWake(){LN.cancel({notifications:WAKE.map(id=>({id}))}).catch(()=>{})}
+const pad2=n=>String(n).padStart(2,'0');
+const pName=id=>(P.find(x=>x.id===id)||{}).name||'';
+function renderDaily(){const el=$('#dList');if(!el)return;const L=store.get('daily',[]);el.innerHTML=L.length?L.map(d=>`<li><div><b>매일 ${pad2(d.h)}:${pad2(d.m)} · ${esc(pName(d.p))}</b><span>${esc(d.s)}</span></div><div class="row"><button class="btn sm" data-ddel="${d.id}">삭제</button></div></li>`).join(''):'<li><span>아직 예약한 알림이 없어요. 듣고 싶은 잔소리를 고르고 시각을 정해 보세요.</span></li>'}
+async function addDaily(){const v=$('#dTime').value||'22:30',[h,m]=v.split(':').map(Number);if(!await nPerm()){$('#dMsg').textContent='알림이 꺼져 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.';return}const c=cur(),p=per(),id=10000+Math.floor(Math.random()*80000),body=fill(c.t);try{await LN.schedule({notifications:[{id,title:p.name+'의 잔소리',body,schedule:{on:{hour:h,minute:m},allowWhileIdle:true},channelId:'daily',extra:{kind:'daily',p:p.id,t:c.t}}]});const L=store.get('daily',[]);L.push({id,h,m,p:p.id,s:body});store.set('daily',L);renderDaily();$('#dMsg').textContent=`매일 ${v}에 ${p.name}의 잔소리를 보내 줄게요.`}catch(e){$('#dMsg').textContent='알림 예약에 실패했어요.'}}
+function delDaily(id){LN.cancel({notifications:[{id}]}).catch(()=>{});store.set('daily',store.get('daily',[]).filter(d=>d.id!==id));renderDaily()}
+function openDaily(ex){if(!P.find(x=>x.id===ex.p))return;S.p=ex.p;store.set('p',S.p);S.cat=catOf(S.p);S.comfort=false;S.g=0;S.i=0;S.lg=0;let f=false;groups().forEach((g,gi)=>g.items.forEach((it,ii)=>{if(!f&&it[1]===ex.t){S.g=S.lg=gi;S.i=ii;f=true}}));if(!f){const ci=per().comfort.indexOf(ex.t);if(ci>=0){S.comfort=true;S.ci=ci}}renderAll();playCur()}
+function nBoot(){
+ if(LN.createChannel){[['wake1','기상 알람 1단계 (차임)'],['wake2','기상 알람 2단계 (삐삐)'],['wake3','기상 알람 3단계 (사이렌)']].forEach(([id,name])=>LN.createChannel({id,name,importance:5,sound:id+'.wav',vibration:true,visibility:1}).catch(()=>{}));LN.createChannel({id:'daily',name:'매일 잔소리',importance:4,vibration:true}).catch(()=>{})}
+ const onN=n=>{const ex=n&&n.extra||{};if(ex.kind==='wake'){if(A.wait){clearInterval(A.wait);A.wait=null}A.target=null;pill();if(!A.on){A.line=ex.line||wakeLine();A.key=ex.key||null;ring()}}else if(ex.kind==='daily')openDaily(ex)};
+ LN.addListener('localNotificationReceived',n=>onN(n));
+ LN.addListener('localNotificationActionPerformed',e=>onN(e&&e.notification));
+ LN.getPending().then(r=>{const w=(r&&r.notifications||[]).find(n=>n.id===9001);const at=w&&w.schedule&&w.schedule.at;if(at&&new Date(at)>new Date()){A.target=new Date(at);A.line=(w.extra&&w.extra.line)||wakeLine();A.key=(w.extra&&w.extra.key)||null;A.wait=setInterval(()=>{if(Date.now()>=A.target)reached();else pill()},1000);pill()}}).catch(()=>{});
+ $('#daily').hidden=false;renderDaily()}
+function cancelAlarm(){if(LN)nCancelWake();clearInterval(A.wait);A.wait=null;A.target=null;if(!A.on)wake(false);pill()}
+function setAlarm(){if(A.target){cancelAlarm();return}const v=$('#aTime').value||'07:00';store.set('atime',v);const [h,m]=v.split(':').map(Number),t=new Date();t.setHours(h,m,0,0);if(t<=new Date())t.setDate(t.getDate()+1);ac();A.target=t;wake(true);A.line=wakeLine();A.key=S.p+'|'+wakeRaw();A.wait=setInterval(()=>{if(Date.now()>=A.target){reached()}else pill()},1000);pill();speak('알았어. '+fmtHM(t)+'에 깨워 줄게.');if(LN)nScheduleWake(t)}
+
+/* tools */
+const PH=[['들이마셔요',4,1],['멈춰요',7,1],['내쉬어요',8,.55]];
+function stopTool(){clearInterval(T.iv);clearTimeout(T.to);T.run=false;T.br=null}
+const tools={
+ none(){},
+ alarm(k,el){el.innerHTML=`<div class="stg3"><span>1단계<br>차임</span><span>2단계<br>삐삐 + 잔소리</span><span>3단계<br>사이렌</span></div><div class="row"><button class="btn pri" id="aNow">지금 울려 보기</button></div><div class="row"><label for="aTime">깨울 시각</label><input type="time" id="aTime" value="${esc(store.get('atime','07:00'))}"><button class="btn" id="aSet"></button></div><p class="small" id="aStat"></p>`;pill()},
+ timer(k,el){T.min=k.min[1];T.left=T.min*60;el.innerHTML=`<div class="chips">${k.min.map(m=>`<button class="chip" data-min="${m}" aria-pressed="${m===T.min}">${m}분</button>`).join('')}</div><div class="big" id="tBig">${fmt(T.left)}</div><div class="row"><button class="btn pri" id="tGo">시작</button><button class="btn" id="tReset">처음으로</button></div><p class="small">시작하면 잔소리로 응원하고, 끝나면 소리와 목소리로 알려 줘요.</p>`},
+ breathe(k,el){el.innerHTML=`${k.warm?'<div class="row"><button class="btn warmb" id="moreC">위로 한마디 더 듣기</button></div>':''}<div class="orbbox${k.warm?' warmorb':''}"><div class="orb" id="orb"><span id="orbT">준비</span></div></div><p class="small" id="orbC">4초 들이마시고, 7초 멈추고, 8초 내쉬기를 네 번 해요.</p><div class="row"><button class="btn pri" id="bGo">호흡 시작</button><label class="row"><input type="checkbox" id="bVoice" checked> 목소리로 안내</label></div>`},
+ water(k,el){const n=+store.get('w-'+dkey(),0);el.innerHTML=`<p style="margin:0">오늘 마신 물 <b id="wN">${n}</b> / 8잔</p><div class="cups">${Array.from({length:8},(_,i)=>`<button class="cup" data-cup="${i}" aria-pressed="${i<n}" aria-label="${i+1}잔째"></button>`).join('')}</div><p class="small">컵을 누르면 채워지고, 날짜가 바뀌면 처음부터 시작해요.</p>`},
+ check(k,el){el.innerHTML=`<div class="chk">${k.q.map((q,i)=>`<label><input type="checkbox" data-q="${i}"> ${esc(q)}</label>`).join('')}</div><p class="ok" id="ckOk" hidden>${esc(k.ok)}</p>`},
+ copy(k,el){el.innerHTML=k.msgs.map((m,i)=>`<div class="msg"><span>${esc(m)}</span><button class="btn sm" data-copy="${i}">복사</button></div>`).join('')+'<p class="small">복사해서 메신저에 바로 붙여 넣으세요.</p>'}
+};
+function tick(){T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));const b=$('#tBig');if(b)b.textContent=fmt(T.left);if(T.left===0){clearInterval(T.iv);T.run=false;chime();speak(K[S.solK].done);const g=$('#tGo');if(g)g.textContent='다시 시작'}}
+function step(){const b=T.br,orb=$('#orb');if(!b||!orb)return;const k=K[S.solK];if(b.c>=4){$('#orbT').textContent='잘했어요';orb.style.transform='scale(.55)';$('#orbC').textContent='네 번 다 했어요. 몸이 한결 가벼워졌죠?';$('#bGo').textContent='다시 하기';T.br=null;speak(k.warm?per().comfort[(S.ci+1)%per().comfort.length]:k.done,{rate:.86});return}const [t,sec,sc]=PH[b.ph];orb.style.transitionDuration=sec+'s';orb.style.transform=`scale(${sc})`;$('#orbT').textContent=t;$('#orbC').textContent=`${b.c+1} / 4번째`;if($('#bVoice').checked)speak(t,{rate:.85,noClaude:true});T.to=setTimeout(()=>{b.ph++;if(b.ph>2){b.ph=0;b.c++}step()},sec*1000)}
+
+/* render */
+function renderWho(){const chip=p=>`<button class="pw" data-p="${p.id}" aria-pressed="${p.id===S.p}"><span class="av sm">${avatar(p)}</span><span><b>${p.name}</b><small>${p.tag}</small></span></button>`;const c=CAT.find(x=>x.id===S.cat)||CAT[0];
+ $('#who').innerHTML=`<div class="cats" aria-label="묶음">${CAT.map(x=>`<button class="cat" data-cat="${x.id}" aria-pressed="${x.id===c.id}">${x.n} <small>${x.ids.length}</small></button>`).join('')}</div><div class="pws">${chip(P.find(p=>p.id==='me'))}<span class="sep" aria-hidden="true"></span>${c.ids.map(id=>chip(P.find(p=>p.id===id))).join('')}</div>`}
+function renderSpeech(){const p=per(),c=cur();$('#av').innerHTML=avatar(p);$('#spName').textContent=p.name+(S.comfort?'의 위로':'의 잔소리');$('#spDesc').textContent=S.comfort?'천천히, 따뜻한 말투로 읽어 줘요':p.desc;$('#sit').textContent=c.gn+' · '+c.s;$('#bubble').textContent=fill(c.t);$('#speech').classList.toggle('comfort',S.comfort);$('#honWrap').hidden=!p.hon;$('#nameWrap').hidden=!(p.id==='mom'||p.id==='dad');$('#comfortBtn').textContent=S.comfort?'잔소리로 돌아가기':'마음이 힘들어요';$('#next').textContent=S.comfort?'다른 위로':'다음 잔소리';renderMyV();refreshVoiceUI()}
+function renderList(){const p=per(),gs=groups();if(S.lg>=gs.length)S.lg=0;const g=gs[S.lg];
+ $('#list').innerHTML=`<h2>${p.name} 버전 상황</h2><p>${p.id==='mom'||p.id==='dad'?'아이 나이에 맞는 단계를 고르세요.':p.id==='grandma'||p.id==='grandpa'?'손주 나이에 맞게 골라요.':p.id==='me'?'내가 나에게 하는 잔소리예요. 상황을 누르면 바로 읽어 줘요.':'상황을 누르면 바로 읽어 줘요.'}</p><div class="tabs">${gs.map((x,ix)=>`<button class="chip" data-g="${ix}" aria-pressed="${ix===S.lg}">${esc(x.n)}</button>`).join('')}</div><ul class="items">${g.items.map((it,ix)=>`<li><button class="it" data-i="${ix}" aria-current="${!S.comfort&&S.g===S.lg&&S.i===ix}"><b>${esc(it[0])}</b><span>${esc(fill(it[1]))}</span><em>해결: ${esc((K[it[2]]||K.mood).n)}${V.urls[S.p+'|'+it[1]]?' · <span class="mv">내 목소리</span>':''}</em></button>${g.mine?`<button class="btn sm" data-del="${ix}" aria-label="${esc(it[0])} 삭제">삭제</button>`:''}</li>`).join('')}</ul>
+ <form class="add" id="addF"><b>나만의 잔소리 추가</b><input type="text" id="addS" maxlength="40" placeholder="상황 (예: 마감 전날 밤)" aria-label="상황"><textarea id="addT" rows="2" maxlength="160" placeholder="듣고 싶은 잔소리를 적어 주세요" aria-label="잔소리 내용" required></textarea><label class="row small" for="addV">내 목소리 녹음 파일 (선택)</label><input type="file" id="addV" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm"><div class="row"><select id="addK" aria-label="해결 방법">${Object.entries(K).map(([id,k])=>`<option value="${id}">${esc(k.n)}</option>`).join('')}</select><button class="btn pri">추가</button></div></form>`}
+function renderSol(force){const k=cur().k;if(k===S.solK&&!force)return;S.solK=k;stopTool();const K0=K[k];$('#sol').innerHTML=`<h2>해결 방법</h2><p class="kn">${esc(K0.n)}</p><ol>${K0.tip.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${K0.tool!=='none'?'<div class="tool" id="tool"></div>':''}`;const el=$('#tool');if(el)tools[K0.tool](K0,el)}
+function renderAll(){renderWho();renderSpeech();renderList();renderSol();renderStudio()}
+const narrow=()=>matchMedia('(max-width:899px)').matches;
+
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.vtry!==undefined){speak(SAMPLE,{voice:d.vtry});return}
+ if(d.vuse!==undefined){setPV({voice:d.vuse});refreshVoiceUI();speak(SAMPLE);return}
+ if(d.ddel!==undefined){delDaily(+d.ddel);return}
+ if(d.sg!==undefined){S.sg=+d.sg;renderStudio();return}
+ if(d.rec){if(R.rec)stopRec();else startRec(d.rec);return}
+ if(d.recstop){stopRec();return}
+ if(d.pl){const u=V.urls[d.pl];if(u)playUrl(u).catch(()=>{$('#stMsg').textContent='이 녹음 파일은 이 브라우저에서 재생되지 않아요.'});return}
+ if(d.up){V.target=d.up;$('#stF').click();return}
+ if(d.cat){S.cat=d.cat;store.set('cat',S.cat);renderWho();return}
+ if(d.p){S.sg=0;S.p=d.p;store.set('p',S.p);S.comfort=false;S.g=0;S.i=0;S.lg=0;hush();renderAll();return}
+ if(d.g!==undefined){S.lg=+d.g;renderList();return}
+ if(d.i!==undefined){S.g=S.lg;S.i=+d.i;S.comfort=false;renderSpeech();renderList();renderSol();playCur();if(narrow())$('#speech').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(d.del!==undefined){const c=mine();c.splice(+d.del,1);S.custom[S.p]=c;store.set('custom',S.custom);if(S.g===S.lg){S.g=0;S.i=0}if(!c.length)S.lg=0;renderAll();return}
+ if(d.min){T.min=+d.min;stopTool();T.left=T.min*60;$('#tBig').textContent=fmt(T.left);$('#tGo').textContent='시작';document.querySelectorAll('[data-min]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(d.cup!==undefined){let n=+store.get('w-'+dkey(),0);const i=+d.cup;n=n===i+1?i:i+1;store.set('w-'+dkey(),n);$('#wN').textContent=n;document.querySelectorAll('.cup').forEach((x,j)=>x.setAttribute('aria-pressed',j<n));if(n===4)speak('반 왔다! 조금만 더 마시자.');if(n===8)speak('오늘 물 다 마셨네. 잘했어!');return}
+ if(d.copy!==undefined){const m=K[S.solK].msgs[+d.copy];const ok=()=>{b.textContent='복사했어요';setTimeout(()=>b.textContent='복사',1500)};try{navigator.clipboard.writeText(m).then(ok,()=>{b.textContent='길게 눌러 복사'})}catch(x){b.textContent='길게 눌러 복사'}return}
+ if(b.id==='myvDel'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='정말 삭제할까요?';return}hush();vDel(vkey()).then(()=>{renderMyV();renderList()},()=>{});return}
+ switch(b.id){
+  case 'play':playCur();break;
+  case 'soundTest':soundTest();break;
+  case 'dAdd':addDaily();break;
+  case 'vpBtn':{const vp=$('#vp');vp.hidden=!vp.hidden;b.setAttribute('aria-expanded',!vp.hidden);refreshVoiceUI();break}
+  case 'vpClose':$('#vp').hidden=true;$('#vpBtn').setAttribute('aria-expanded','false');break;
+  case 'pvTry':speak(fill(cur().t),S.comfort?{rate:.86,pitch:.96}:{});break;
+  case 'pvReset':delete S.pv[S.p];store.set('pv',S.pv);refreshVoiceUI();speak(SAMPLE);break;
+  case 'recBtn':if(R.rec)stopRec();else startRec(vkey());break;
+  case 'studioBtn':$('#studio').hidden=false;renderStudio();$('#studio').scrollIntoView({behavior:'smooth',block:'start'});break;
+  case 'studioClose':$('#studio').hidden=true;break;
+  case 'stop':hush();break;
+  case 'next':{if(S.comfort){S.ci++;renderSpeech();playCur();break}const fl=[];groups().forEach((g,gi)=>g.items.forEach((_,ii)=>fl.push([gi,ii])));const ix=fl.findIndex(x=>x[0]===S.g&&x[1]===S.i);[S.g,S.i]=fl[(ix+1)%fl.length];S.lg=S.g;renderSpeech();renderList();renderSol();playCur();break}
+  case 'rand':{const fl=[];groups().forEach((g,gi)=>g.items.forEach((_,ii)=>fl.push([gi,ii])));let r;do{r=fl[Math.floor(Math.random()*fl.length)]}while(fl.length>1&&r[0]===S.g&&r[1]===S.i&&!S.comfort);[S.g,S.i]=r;S.lg=S.g;S.comfort=false;renderSpeech();renderList();renderSol();playCur();break}
+  case 'comfortBtn':S.comfort=!S.comfort;if(S.comfort)S.ci=Math.floor(Math.random()*per().comfort.length);renderSpeech();renderList();renderSol();if(S.comfort){playCur();$('#speech').scrollIntoView({behavior:'smooth',block:'start'})}else hush();break;
+  case 'moreC':S.comfort=true;S.ci++;renderSpeech();renderList();playCur();break;
+  case 'toList':$('#list').scrollIntoView({behavior:'smooth',block:'start'});break;
+  case 'aNow':A.line=fill(cur().t);A.key=vkey();ring();break;
+  case 'aSet':setAlarm();break;
+  case 'aPill':cancelAlarm();break;
+  case 'tGo':if(!T.run){ac();if(T.left===0)T.left=T.min*60;if(T.left===T.min*60)speak(K[S.solK].go);T.end=Date.now()+T.left*1000;T.run=true;clearInterval(T.iv);T.iv=setInterval(tick,250);b.textContent='잠깐 멈춤'}else{T.run=false;clearInterval(T.iv);T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));b.textContent='이어서'}break;
+  case 'tReset':stopTool();T.left=T.min*60;$('#tBig').textContent=fmt(T.left);$('#tGo').textContent='시작';break;
+  case 'bGo':if(T.br){clearTimeout(T.to);T.br=null;hush();const o=$('#orb');o.style.transitionDuration='.6s';o.style.transform='scale(.55)';$('#orbT').textContent='준비';b.textContent='호흡 시작'}else{T.br={c:0,ph:0};b.textContent='멈추기';step()}break;
+ }});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.q!==undefined){const all=[...document.querySelectorAll('[data-q]')].every(x=>x.checked);const ok=$('#ckOk');if(ok){ok.hidden=!all;if(all)speak(K[S.solK].ok)}}
+ if(t.id==='myvF'){const f=t.files[0];t.value='';if(!f)return;const key=vkey();$('#myvS').textContent='저장하는 중...';vSave(key,f).then(()=>{S.tts=false;store.set('tts',false);renderMyV();renderList();playCur()},e=>{$('#myvS').textContent=vErr(e)})}
+ if(t.id==='stF'){const f=t.files[0],key=V.target;t.value='';if(!f||!key)return;$('#stMsg').textContent='저장하는 중...';vSave(key,f).then(()=>{$('#stMsg').textContent='';afterSave(key)},e=>{$('#stMsg').textContent=vErr(e)})}
+ if(t.id==='useTTS'){S.tts=t.checked;store.set('tts',S.tts);renderMyV();playCur()}
+ if(t.id==='hon'){S.hon=t.value;store.set('hon',S.hon);renderSpeech();renderList()}
+ if(t.id==='pvVoice'){setPV({voice:t.value});refreshVoiceUI();speak(SAMPLE)}
+ if(t.id==='pvPitch'||t.id==='pvRate')speak('이 정도 어때?')});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='name'){S.name=t.value;store.set('name',S.name);renderSpeech();renderList();renderStudio()}
+ if(t.id==='pvPitch'){setPV({pitch:+t.value});$('#pvPitchV').textContent=(+t.value).toFixed(2)}
+ if(t.id==='pvRate'){setPV({rate:+t.value});$('#pvRateV').textContent=(+t.value).toFixed(2)+'배'}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='qF'){if(+$('#qIn').value===A.a+A.b){stopRing();speak('잘했어! 이제 커튼 열고 물 한 잔 마셔.')}else{$('#qMsg').textContent='땡! 다시 계산해 봐요.';$('#qIn').select()}return}
+ if(f.id==='addF'){const t=$('#addT').value.trim();if(!t)return;const c=mine();c.push([$('#addS').value.trim()||'내가 쓴 잔소리',t,$('#addK').value]);S.custom[S.p]=c;store.set('custom',S.custom);const gs=groups();S.lg=S.g=gs.length-1;S.i=c.length-1;S.comfort=false;const f=$('#addV').files[0];const done=()=>{renderAll();playCur()};if(f)vSave(S.p+'|'+t,f).then(done,e=>{done();$('#myvS').textContent=vErr(e)});else done()}});
+
+/* boot */
+$('#name').value=S.name;$('#hon').value=S.hon;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+renderAll();
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(NATIVE)nBoot();
+if(!NATIVE){let ev=null;const ib=$('#installBtn');const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalone)ib.hidden=false});
+ window.addEventListener('appinstalled',()=>{ib.hidden=true;$('#itip').hidden=true});
+ if(ios&&!standalone)ib.hidden=false;
+ ib.addEventListener('click',()=>{if(ev){ev.prompt();ev.userChoice.finally(()=>{ev=null;ib.hidden=true})}else{const t=$('#itip');t.hidden=!t.hidden}})}
+vLoad().then(()=>{renderMyV();renderList();renderStudio()},()=>{V.ok=false;renderMyV()});
+if(hasTTS){loadV();speechSynthesis.addEventListener?.('voiceschanged',loadV)}else loadV();
+}
+</script>
+</body>
+</html>

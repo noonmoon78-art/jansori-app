@@ -1,0 +1,14 @@
+{
+  "appId": "app.jansori.mobile",
+  "appName": "잔소리 충전소",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_jansori",
+      "iconColor": "#D9480F"
+    }
+  }
+}

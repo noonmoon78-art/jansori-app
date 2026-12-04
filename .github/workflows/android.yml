@@ -1,0 +1,43 @@
+# GitHub에 올리면 자동으로 안드로이드 설치 파일(APK)을 만들어 줘요.
+# Actions 탭 → 실행 결과 → Artifacts의 jansori-apk 를 내려받으면 돼요.
+name: 안드로이드 APK 만들기
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: 패키지 설치
+        run: npm ci
+
+      - name: 앱 파일 복사
+        run: npx cap sync android
+
+      - name: APK 빌드
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jansori-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
